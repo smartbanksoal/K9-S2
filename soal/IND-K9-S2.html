@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Bahasa Indonesia - SmartBankSoal</title>
+    <style>
+        /* Tampilan Umum Menarik & Warna-warni */
+        :root {
+            --primary: #6C63FF;
+            --secondary: #4ECDC4;
+            --danger: #FF6B6B;
+            --success: #A8E6CF;
+            --dark: #333333;
+            --light: #F9F9F9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+            user-select: none; /* Anti Copy */
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Header & Footer */
+        .header {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 12px;
+            background: var(--dark);
+            color: white;
+            border-radius: 25px; /* Ramping Elegan */
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        /* Form Log In */
+        #login-screen {
+            text-align: center;
+        }
+        .input-group {
+            margin: 15px 0;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        /* Tombol */
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            font-size: 1em;
+            transition: transform 0.2s, opacity 0.2s;
+            margin: 5px;
+        }
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-start { background: var(--secondary); width: 80%; font-size: 1.2em; margin-bottom: 20px; }
+        .btn-home { background: var(--danger); display: block; margin: 0 auto 20px auto; }
+        .btn-nav { background: var(--primary); }
+
+        /* Area Kuis */
+        #quiz-screen, #result-screen { display: none; }
+        .question-text { font-size: 1.2em; font-weight: bold; margin-bottom: 15px; }
+        .question-img { max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 15px; display: none; }
+        
+        /* Pilihan Jawaban */
+        .options-container { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            background: var(--light);
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .option:hover { background: #eee; }
+        .option.correct { background: var(--success) !important; border-color: #4CAF50; color: #111; pointer-events: none;}
+        .option.wrong { background: var(--danger) !important; border-color: #d32f2f; color: white; pointer-events: none;}
+        .option.disabled { pointer-events: none; opacity: 0.7; }
+
+        /* Pembahasan & Skor */
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #FFF3CD;
+            color: #856404;
+            border-left: 5px solid #FFEEBA;
+            border-radius: 4px;
+            display: none;
+            line-height: 1.5;
+        }
+        .live-score {
+            font-weight: bold;
+            color: var(--primary);
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        /* Riwayat Tabel di Home */
+        .history-container { margin-top: 30px; border-top: 2px dashed #ccc; padding-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+    </style>
+</head>
+<!-- Proteksi Anti Klik Kanan dan Seleksi -->
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+<div class="container">
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="header">Kode Soal: IND-K9-S2</div>
+        <h2>Selamat Datang di Kuis Interaktif</h2>
+        <p>Silakan isi data diri Anda untuk memulai.</p>
+        
+        <div class="input-group">
+            <input type="text" id="input-nama" placeholder="Nama Lengkap" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <input type="text" id="input-kelas" placeholder="Kelas (Contoh: 9A)" autocomplete="off">
+        </div>
+        
+        <button class="btn-start" onclick="mulaiKuis()">Mulai Kuis</button>
+        <button class="btn-home" onclick="window.location.href='../index.html'">Kembali ke Home</button>
+        
+        <div class="history-container">
+            <h3>Riwayat Pencapaian Skor (IND-K9-S2)</h3>
+            <table id="history-table">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Kelas</th>
+                        <th>Waktu</th>
+                        <th>Skor</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <!-- Data riwayat masuk ke sini -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen">
+        <div class="header">Kode Soal: IND-K9-S2</div>
+        <div class="live-score">Soal <span id="current-q-num">1</span>/25 | Skor Sementara: <span id="live-score-val">0</span></div>
+        
+        <div id="question-container">
+            <!-- Tempat gambar (5 soal bergambar) -->
+            <img id="q-img" class="question-img" src="" alt="Gambar Soal Kuis">
+            <div id="q-text" class="question-text">Teks Soal</div>
+            <div id="options-container" class="options-container"></div>
+            <div id="explanation-box" class="explanation"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-nav" id="btn-prev" onclick="soalSebelumnya()" style="visibility: hidden;">&laquo; Sebelumnya</button>
+            <button class="btn-nav" id="btn-next" onclick="soalSelanjutnya()" style="display: none;">Selanjutnya &raquo;</button>
+            <button class="btn-nav" id="btn-finish" onclick="selesaiKuis()" style="display: none; background: #FF9800;">Selesaikan Kuis</button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" style="text-align: center;">
+        <div class="header">Kode Soal: IND-K9-S2</div>
+        <h2>Kuis Selesai!</h2>
+        <h1 style="color: var(--primary); font-size: 4em; margin: 10px 0;" id="final-score">0</h1>
+        <p>Data Anda telah tersimpan ke dalam sistem rekap.</p>
+        <button class="btn-start" style="width: auto;" onclick="location.reload()">Kembali ke Halaman Awal</button>
+        <button class="btn-nav" onclick="window.location.href='rekap.html'">Lihat Rekap Penuh</button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </div>
+</div>
+
+<script>
+    /* ================= DATA SOAL ================= */
+    // Syarat: 25 soal, 5 bergambar, 4 opsi, kata dalam pilihan jawaban jumlahnya harus sama (3 kata per opsi).
+    const bankSoal = [
+        {
+            pertanyaan: "Teks eksplanasi biasanya diawali dengan bagian apa?",
+            img: "",
+            opsi: ["Satu pernyataan umum", "Dua urutan sebab", "Tiga deretan penjelas", "Empat simpulan akhir"],
+            jawaban: 0,
+            pembahasan: "Teks eksplanasi diawali dengan pernyataan umum, diikuti penjelasan sebab akibat, dan diakhiri interpretasi."
+        },
+        {
+            pertanyaan: "Apakah fungsi utama dari pembuatan poster niaga?",
+            img: "",
+            opsi: ["Jual beli barang", "Jaga alam sekitar", "Info rapat desa", "Aturan sekolah baru"],
+            jawaban: 0,
+            pembahasan: "Poster niaga digunakan untuk mempromosikan barang atau jasa tertentu."
+        },
+        {
+            pertanyaan: "Makna dari kata mitigasi pada bacaan adalah...",
+            img: "",
+            opsi: ["Kurangi dampak bencana", "Tambah jumlah bencana", "Biarkan saja bencana", "Lari dari bencana"],
+            jawaban: 0,
+            pembahasan: "Mitigasi adalah tindakan mengurangi dampak bencana."
+        },
+        {
+            pertanyaan: "Ciri utama peseta diskusi yang aktif adalah...",
+            img: "",
+            opsi: ["Dengar penuh perhatian", "Potong ucapan teman", "Tidur saat rapat", "Main gawai sendiri"],
+            jawaban: 0,
+            pembahasan: "Peserta diskusi yang aktif akan menghadapkan wajah penuh perhatian kepada pembicara."
+        },
+        {
+            pertanyaan: "Gaya bahasa personifikasi memiliki ciri khusus yaitu...",
+            img: "",
+            opsi: ["Benda jadi hidup", "Benda jadi mati", "Benda jadi dua", "Benda jadi hancur"],
+            jawaban: 0,
+            pembahasan: "Personifikasi adalah majas yang mempersamakan benda mati seolah melakukan aktivitas manusia."
+        },
+        {
+            pertanyaan: "Perhatikan gambar berikut. Apa yang dimaksud dengan padang lamun?",
+            img: "gambar/soal-lamun.jpg", // Jalur input gambar
+            opsi: ["Rumput di laut", "Karang di laut", "Ikan di laut", "Paus di laut"],
+            jawaban: 0,
+            pembahasan: "Lamun merupakan satu-satunya tumbuhan berbunga yang hidup terendam di dalam laut."
+        },
+        {
+            pertanyaan: "Perhatikan gambar. Apa penyebab utama terjadinya gelombang tsunami?",
+            img: "gambar/soal-tsunami.jpg", // Jalur input gambar
+            opsi: ["Ombak sangat besar", "Angin sangat kencang", "Hujan sangat deras", "Api sangat panas"],
+            jawaban: 0,
+            pembahasan: "Tsunami adalah gelombang laut dahsyat yang terjadi karena gempa bumi di dasar laut."
+        },
+        {
+            pertanyaan: "Perhatikan gambar terumbu karang. Apa fungsi ekologis utamanya?",
+            img: "gambar/soal-karang.jpg", // Jalur input gambar
+            opsi: ["Tempat tinggal ikan", "Tempat buang sampah", "Tempat kapal sandar", "Tempat bangun rumah"],
+            jawaban: 0,
+            pembahasan: "Terumbu karang memiliki nilai ekologis sebagai habitat, tempat mencari makan, dan tumbuh besar biota laut."
+        },
+        {
+            pertanyaan: "Perhatikan gambar. Apa jasa yang ditawarkan ojek payung?",
+            img: "gambar/soal-payung.jpg", // Jalur input gambar
+            opsi: ["Sewa payung hujan", "Jual payung rusak", "Beli payung baru", "Buat payung kertas"],
+            jawaban: 0,
+            pembahasan: "Ojek payung menawarkan jasa sewa payung saat hujan turun."
+        },
+        {
+            pertanyaan: "Perhatikan gambar mamalia laut ini. Apakah makanan utama dugong?",
+            img: "gambar/soal-dugong.jpg", // Jalur input gambar
+            opsi: ["Pemakan rumput laut", "Pemakan ikan kecil", "Pemakan karang tajam", "Pemakan daging paus"],
+            jawaban: 0,
+            pembahasan: "Padang lamun merupakan sumber makanan utama bagi mamalia laut dugong atau duyung."
+        },
+        {
+            pertanyaan: "Majas simile menggunakan kata penghubung tertentu, yaitu...",
+            img: "",
+            opsi: ["Pakai kata bagaikan", "Pakai kata sangat", "Pakai kata paling", "Pakai kata selalu"],
+            jawaban: 0,
+            pembahasan: "Majas simile menggunakan kata-kata perbandingan seperti bagai, bagaikan, sebagai, atau laksana."
+        },
+        {
+            pertanyaan: "Sinekdoke pars pro toto berarti gaya bahasa...",
+            img: "",
+            opsi: ["Sebagian untuk semua", "Semua untuk sebagian", "Sebagian untuk separuh", "Semua untuk seluruh"],
+            jawaban: 0,
+            pembahasan: "Pars pro toto adalah majas sinekdoke yang menyebutkan sebagian untuk keseluruhannya."
+        },
+        {
+            pertanyaan: "Sinekdoke totem pro parte memiliki ciri khas yaitu...",
+            img: "",
+            opsi: ["Semua untuk sebagian", "Sebagian untuk semua", "Separuh untuk sedikit", "Banyak untuk satu"],
+            jawaban: 0,
+            pembahasan: "Totem pro parte menyebutkan keseluruhan untuk mewakili sebagian."
+        },
+        {
+            pertanyaan: "Pesan utama pidato Ir. Soekarno tentang kemerdekaan adalah...",
+            img: "",
+            opsi: ["Perjuangan rakyat bersatu", "Hadiah penjajah belanda", "Jatuh dari langit", "Bantuan bangsa lain"],
+            jawaban: 0,
+            pembahasan: "Kemerdekaan harus diperjuangkan dengan sekuat tenaga dan persatuan, tidak jatuh begitu saja dari langit."
+        },
+        {
+            pertanyaan: "Apa yang dimaksud dengan tingkat salinitas pada air laut?",
+            img: "",
+            opsi: ["Tingkat kandungan garam", "Tingkat kejernihan air", "Tingkat kedalaman laut", "Tingkat suhu air"],
+            jawaban: 0,
+            pembahasan: "Salinitas adalah tingkat kandungan garam air laut yang dihitung dalam per seribu."
+        },
+        {
+            pertanyaan: "Apa definisi yang tepat untuk cabang ilmu oseanografi?",
+            img: "",
+            opsi: ["Ilmu tentang laut", "Ilmu tentang darat", "Ilmu tentang udara", "Ilmu tentang angkasa"],
+            jawaban: 0,
+            pembahasan: "Oseanografi adalah ilmu tentang segala aspek yang berhubungan dengan laut dan lautan."
+        },
+        {
+            pertanyaan: "Tujuan utama membuat peta pikiran (mind map) adalah...",
+            img: "",
+            opsi: ["Susun ide visual", "Tulis buku tebal", "Hafal kata sulit", "Buat surat resmi"],
+            jawaban: 0,
+            pembahasan: "Peta pikiran adalah diagram yang digunakan untuk menyusun informasi secara visual."
+        },
+        {
+            pertanyaan: "Apa definisi rencana A atau core competency?",
+            img: "",
+            opsi: ["Cita cita utama", "Rencana paling buruk", "Pilihan yang salah", "Tugas harian sekolah"],
+            jawaban: 0,
+            pembahasan: "Rencana A adalah mengerahkan segenap sumber daya untuk minat dan cita-cita utama."
+        },
+        {
+            pertanyaan: "Apakah yang dimaksud dengan istilah contingency plan?",
+            img: "",
+            opsi: ["Rencana alternatif cadangan", "Rencana masa lalu", "Rencana tidak berguna", "Rencana gagal total"],
+            jawaban: 0,
+            pembahasan: "Contingency plan adalah rencana alternatif atau rencana B jika rencana A gagal."
+        },
+        {
+            pertanyaan: "Konjungsi yang tepat untuk sebuah kalimat pengandaian adalah...",
+            img: "",
+            opsi: ["Pakai konjungsi jika", "Pakai konjungsi dan", "Pakai konjungsi atau", "Pakai konjungsi tetapi"],
+            jawaban: 0,
+            pembahasan: "Kalimat pengandaian menggunakan konjungsi seperti jika, apabila, bila, atau kalau."
+        },
+        {
+            pertanyaan: "Apa tindakan berjaga-jaga saat mendapat SMS penipuan?",
+            img: "",
+            opsi: ["Lapor pada guru", "Berikan nomor sandi", "Transfer uang segera", "Balas dengan marah"],
+            jawaban: 0,
+            pembahasan: "Waspadalah dan segera laporkan hal tersebut kepada orang tua atau guru."
+        },
+        {
+            pertanyaan: "Salah satu kiat menyimak video dengan efektif adalah...",
+            img: "",
+            opsi: ["Catat ide pokok", "Tulis semua kalimat", "Abaikan suara ahli", "Hapus tulisan lama"],
+            jawaban: 0,
+            pembahasan: "Tulis hal-hal penting atau ide pokoknya saja saat menyimak, bukan kalimat per kalimat."
+        },
+        {
+            pertanyaan: "Bagaimana kriteria penggunaan kalimat pada poster yang baik?",
+            img: "",
+            opsi: ["Kalimat singkat jelas", "Kalimat sangat panjang", "Kalimat susah dibaca", "Kalimat bahasa asing"],
+            jawaban: 0,
+            pembahasan: "Kalimat yang digunakan harus sesuai kaidah, sopan, singkat, menarik, dan mudah dipahami."
+        },
+        {
+            pertanyaan: "Apa yang dimaksud dengan budaya nafi-nafi di Simeulue?",
+            img: "",
+            opsi: ["Adat tutur petuah", "Alat musik petik", "Tarian daerah pesisir", "Pakaian adat pria"],
+            jawaban: 0,
+            pembahasan: "Nafi-nafi adalah budaya lokal berupa adat tutur atau cerita yang berisikan nasihat dan petuah."
+        },
+        {
+            pertanyaan: "Ciri khas majas metafora jika dibandingkan simile adalah...",
+            img: "",
+            opsi: ["Kiasan tanpa bagaikan", "Kiasan dengan bagaikan", "Kiasan sangat panjang", "Kiasan paling pendek"],
+            jawaban: 0,
+            pembahasan: "Metafora adalah perbandingan yang tidak menggunakan kata pembanding seperti bagai atau laksana."
+        }
+    ];
+
+    /* ================= LOGIKA SISTEM ================= */
+    let userNama = "";
+    let userKelas = "";
+    let randomizedQuestions = [];
+    let currentQIndex = 0;
+    
+    // Perhitungan Berbasis Persentase & Flagging (Limitasi Skor 100)
+    let correctAnswersCount = 0; 
+    let answeredFlags = []; // Sistem Flagging untuk mencegah double count
+
+    // Utilitas Pengacak Array (Fisher-Yates)
+    function shuffleArray(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    // Inisialisasi Tampilan Awal
+    window.onload = () => {
+        tampilkanRiwayatLokal();
+    };
+
+    function mulaiKuis() {
+        userNama = document.getElementById('input-nama').value.trim();
+        userKelas = document.getElementById('input-kelas').value.trim();
+        
+        if(userNama === "" || userKelas === "") {
+            alert("Harap isi Nama dan Kelas terlebih dahulu!");
+            return;
+        }
+
+        // Reset Variabel Secara Menyeluruh
+        correctAnswersCount = 0;
+        currentQIndex = 0;
+        
+        // Acak Soal
+        randomizedQuestions = shuffleArray([...bankSoal]).map(q => {
+            // Acak Posisi Pilihan Jawaban
+            let optionsWithIndex = q.opsi.map((opt, i) => ({text: opt, isCorrect: i === q.jawaban}));
+            let shuffledOptions = shuffleArray(optionsWithIndex);
+            return {
+                ...q,
+                shuffledOptions: shuffledOptions
+            };
+        });
+        
+        answeredFlags = new Array(randomizedQuestions.length).fill(false);
+
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        
+        renderSoal();
+        updateSkorLive();
+    }
+
+    function renderSoal() {
+        const q = randomizedQuestions[currentQIndex];
+        document.getElementById('current-q-num').innerText = currentQIndex + 1;
+        document.getElementById('q-text').innerText = q.pertanyaan;
+        
+        const imgEl = document.getElementById('q-img');
+        if (q.img && q.img !== "") {
+            imgEl.src = q.img;
+            imgEl.style.display = "block";
+        } else {
+            imgEl.style.display = "none";
+            imgEl.src = "";
+        }
+
+        const optContainer = document.getElementById('options-container');
+        optContainer.innerHTML = "";
+        
+        let hasAnswered = answeredFlags[currentQIndex];
+        
+        q.shuffledOptions.forEach((opt, index) => {
+            let div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt.text;
+            
+            // Jika sudah dijawab sebelumnya (navigasi balik)
+            if (hasAnswered) {
+                div.classList.add('disabled');
+                if (opt.isCorrect) div.classList.add('correct');
+                else if (q.userPicked === index) div.classList.add('wrong');
+            } else {
+                div.onclick = () => pilihJawaban(index, opt.isCorrect, div);
+            }
+            optContainer.appendChild(div);
+        });
+
+        const expBox = document.getElementById('explanation-box');
+        if (hasAnswered) {
+            expBox.innerHTML = `<strong>Pembahasan:</strong> ${q.pembahasan}`;
+            expBox.style.display = "block";
+        } else {
+            expBox.style.display = "none";
+        }
+
+        // Kontrol Tombol Navigasi
+        document.getElementById('btn-prev').style.visibility = currentQIndex > 0 ? 'visible' : 'hidden';
+        
+        if (hasAnswered) {
+            if (currentQIndex === randomizedQuestions.length - 1) {
+                document.getElementById('btn-next').style.display = 'none';
+                document.getElementById('btn-finish').style.display = 'inline-block';
+            } else {
+                document.getElementById('btn-next').style.display = 'inline-block';
+                document.getElementById('btn-finish').style.display = 'none';
+            }
+        } else {
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-finish').style.display = 'none';
+        }
+    }
+
+    function pilihJawaban(selectedIndex, isCorrect, element) {
+        if (answeredFlags[currentQIndex]) return; // Cegah double klik
+        
+        answeredFlags[currentQIndex] = true;
+        const q = randomizedQuestions[currentQIndex];
+        q.userPicked = selectedIndex;
+
+        const options = document.getElementById('options-container').children;
+        for (let i = 0; i < options.length; i++) {
+            options[i].classList.add('disabled');
+            if (q.shuffledOptions[i].isCorrect) {
+                options[i].classList.add('correct');
+            }
+        }
+
+        if (isCorrect) {
+            correctAnswersCount++; // Flagging limitasi poin
+        } else {
+            element.classList.add('wrong');
+        }
+
+        // Tampilkan Pembahasan
+        const expBox = document.getElementById('explanation-box');
+        expBox.innerHTML = `<strong>Pembahasan:</strong> ${q.pembahasan}`;
+        expBox.style.display = "block";
+
+        updateSkorLive();
+
+        // Munculkan tombol next/finish
+        if (currentQIndex === randomizedQuestions.length - 1) {
+            document.getElementById('btn-finish').style.display = 'inline-block';
+        } else {
+            document.getElementById('btn-next').style.display = 'inline-block';
+        }
+    }
+
+    function soalSelanjutnya() {
+        if (currentQIndex < randomizedQuestions.length - 1) {
+            currentQIndex++;
+            renderSoal();
+        }
+    }
+
+    function soalSebelumnya() {
+        if (currentQIndex > 0) {
+            currentQIndex--;
+            renderSoal();
+        }
+    }
+
+    function hitungSkorAkhir() {
+        // Penggunaan Fungsi Pembatas (limiter) & Perhitungan Berbasis Persentase
+        let persentase = Math.round((correctAnswersCount / randomizedQuestions.length) * 100);
+        return Math.min(persentase, 100); 
+    }
+
+    function updateSkorLive() {
+        document.getElementById('live-score-val').innerText = hitungSkorAkhir();
+    }
+
+    function selesaiKuis() {
+        const finalScore = hitungSkorAkhir();
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = finalScore;
+
+        simpanDataRekap(finalScore);
+    }
+
+    /* ================= INTEGRASI KE REKAP.HTML ================= */
+    function getWaktuSekarang() {
+        const d = new Date();
+        return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${d.getMinutes()}`;
+    }
+
+    function simpanDataRekap(score) {
+        // Mencegah bentrokan dengan menambahkan tag ID Mapel spesifik untuk filter di rekap
+        const newData = {
+            nama: userNama,
+            kelas: userKelas,
+            mapel: "BAHASA INDONESIA (IND-K9-S2)", 
+            nilai: score,
+            waktu: getWaktuSekarang()
+        };
+
+        let dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+        dataRekap.push(newData);
+        localStorage.setItem('dataKuis', JSON.stringify(dataRekap));
+    }
+
+    function tampilkanRiwayatLokal() {
+        const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+        const tbody = document.getElementById('history-body');
+        tbody.innerHTML = '';
+        
+        // Filter history hanya untuk kuis ini jika diperlukan, tapi render semua sesuai permintaan
+        let filteredData = dataRekap.filter(d => d.mapel.includes('IND-K9-S2'));
+
+        if (filteredData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">Belum ada riwayat pengerjaan pada perangkat ini.</td></tr>';
+            return;
+        }
+
+        filteredData.forEach(d => {
+            let row = `<tr>
+                <td>${d.nama}</td>
+                <td>${d.kelas}</td>
+                <td>${d.waktu}</td>
+                <td><strong>${d.nilai}</strong></td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+</script>
+
+</body>
+</html>

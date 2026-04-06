@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBankSoal - Kuis Matematika K9</title>
+    <style>
+        /* Desain Umum & Warna-Warni Menarik */
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF9800;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --correct: #2e7d32;
+            --wrong: #c62828;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 100%);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* Proteksi Copy Paste */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            width: 90%;
+        }
+
+        /* Layar Login */
+        #login-screen {
+            text-align: center;
+        }
+        
+        .javanese-greeting {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-start { background-color: var(--primary); }
+        .btn-home { background-color: #607D8B; }
+        .btn-nav { background-color: var(--secondary); }
+
+        /* Tabel Riwayat di Login */
+        .history-container {
+            margin-top: 30px;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+            text-align: left;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th { background-color: #eee; }
+
+        /* Layar Kuis */
+        #quiz-screen { display: none; }
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .question-img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none; /* Tampil via JS jika ada */
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            padding: 15px;
+            background-color: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .option-btn:hover { background-color: #e0e0e0; }
+        .option-btn.correct { background-color: var(--correct); color: white; border-color: var(--correct); }
+        .option-btn.wrong { background-color: var(--wrong); color: white; border-color: var(--wrong); }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+
+        .discussion {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196F3;
+            border-radius: 4px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        /* Footer Ramping Elegan */
+        .footer {
+            background-color: #222;
+            color: #ccc;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            margin-top: auto;
+        }
+        .footer span { color: #e25555; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="header">
+        SmartBankSoal | Kode Soal: MTK-K9-S2
+    </div>
+
+    <div class="container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="login-screen">
+            <h2>Masuk untuk Memulai Kuis</h2>
+            <p class="javanese-greeting">Sugeng Rawuh! Silakan isi identitas Anda.</p>
+            <input type="text" id="input-nama" placeholder="Masukkan Nama Lengkap..." required>
+            <input type="text" id="input-kelas" placeholder="Masukkan Kelas (Misal: 9A)..." required>
+            
+            <<div style="margin-top: 20px;">
+                    <button class="btn btn-start" onclick="startQuiz()" style="display: block; width: 80%; margin: 10px auto;">Mulai Kuis</button>
+                    <button class="btn btn-home" onclick="window.location.href='../index.html'" style="display: block; width: 80%; margin: 10px auto;">Kembali ke Home</button>
+            </div>
+
+            <div class="history-container">
+                <h3>Riwayat Skor Terakhir</h3>
+                <table>
+                    <thead>
+                        <tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Skor</th></tr>
+                    </thead>
+                    <tbody id="login-history-table">
+                        <!-- Diisi via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="quiz-screen">
+            <div class="score-board">
+                <span id="question-tracker">Soal: 1 / 25</span>
+                <span id="live-score">Skor Sementara: 0</span>
+            </div>
+            
+            <h3 id="question-text">Teks Pertanyaan</h3>
+            <!-- Placeholder gambar untuk di-edit offline -->
+            <img id="question-img" class="question-img" src="" alt="Gambar Soal">
+            
+            <div class="options-grid" id="options-container">
+                <!-- Opsi di-generate via JS -->
+            </div>
+
+            <div class="discussion" id="discussion-box">
+                <strong>Pembahasan:</strong> <span id="discussion-text"></span>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-nav" id="btn-prev" onclick="prevQuestion()" style="visibility: hidden;">&laquo; Sebelumnya</button>
+                <button class="btn btn-nav" id="btn-next" onclick="nextQuestion()" style="display: none;">Selanjutnya &raquo;</button>
+                <button class="btn btn-start" id="btn-finish" onclick="finishQuiz()" style="display: none;">Selesai &amp; Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Oleh: Dwi Endrasto | dibuat dengan <span>❤️</span> untuk generasi cerdas bangsa.
+    </div>
+
+    <script>
+        /* === BASIS DATA SOAL (25 Soal Berdasarkan Materi Teks) === */
+        const questionBank = [
+            // TRANSLASI (5 Soal)
+            {
+                text: "Translasi memindahkan titik pada bidang koordinat. Jika titik A(x,y) ditranslasikan oleh komponen (a, b), maka aturan pemindahannya adalah...",
+                image: "", alt: "",
+                options: ["A'(x+a, y+b)", "A'(x-a, y-b)", "A'(x+b, y+a)", "A'(x-b, y-a)"],
+                correct: 0,
+                explanation: "Bayangan titik A(x,y) oleh translasi dengan komponen (a, b) adalah A'(x+a, y+b)."
+            },
+            {
+                text: "Sebuah persegi ABCD memiliki koordinat A(1,1). Jika ditranslasikan sejauh 4 satuan ke kiri dan 2 satuan ke atas, maka koordinat bayangan A' adalah...",
+                image: "gambar/soal_translasi_1.jpg", alt: "Gambar bidang koordinat dan titik A", // Soal Bergambar 1
+                options: ["A'(-3, 3)", "A'(5, 3)  ", "A'(-3, -1)", "A'(5, -1) "],
+                correct: 0,
+                explanation: "Translasi 4 ke kiri dan 2 ke atas dinyatakan sebagai (-4, 2). Titik A(1,1) menjadi A'(1+(-4), 1+2) = A'(-3, 3)."
+            },
+            {
+                text: "Diketahui titik A(-1, 2) ditranslasikan oleh komponen (5, -1). Koordinat bayangan yang terbentuk adalah...",
+                image: "", alt: "",
+                options: ["A'(4, 1)  ", "A'(-6, 3) ", "A'(4, -3) ", "A'(-6, 1) "],
+                correct: 0,
+                explanation: "Dengan sifat translasi, bayangan A(-1, 2) oleh translasi (5, -1) adalah A'(-1+5, 2+(-1)) = A'(4, 1)."
+            },
+            {
+                text: "Jika arah translasi memindahkan titik A(3, -2) menuju titik B(9, 11), maka komponen translasi tersebut bernilai...",
+                image: "", alt: "",
+                options: ["(6, 13)   ", "(-6, -13) ", "(13, 6)   ", "(-13, -6) "],
+                correct: 0,
+                explanation: "Arah translasi A ke B dihitung dengan mengurangi koordinat B dengan A: (9-3, 11-(-2)) = (6, 13)."
+            },
+            {
+                text: "Translasi merupakan perubahan posisi objek geometri. Karakteristik utama dari transformasi translasi adalah...",
+                image: "", alt: "",
+                options: ["Ukuran dan bentuk objek tetap sama", "Ukuran objek akan menjadi membesar", "Bentuk objek berubah menjadi simetri", "Objek diputar menurut titik pusatnya"],
+                correct: 0,
+                explanation: "Translasi (pergeseran) adalah perubahan posisi objek dengan jarak dan arah tertentu. Translasi termasuk transformasi kaku yang bayangannya memiliki bentuk dan ukuran yang sama dengan objek aslinya."
+            },
+            // REFLEKSI (5 Soal)
+            {
+                text: "Jika sebuah titik P(x, y) direfleksikan terhadap sumbu x, maka koordinat bayangan yang dihasilkan adalah...",
+                image: "", alt: "",
+                options: ["P'(x, -y) ", "P'(-x, y) ", "P'(-x, -y)", "P'(y, x)  "],
+                correct: 0,
+                explanation: "Berdasarkan Sifat 3.4.a, bayangan titik P(x,y) yang direfleksikan terhadap sumbu x adalah P'(x, -y)."
+            },
+            {
+                text: "Perhatikan sifat refleksi garis. Jika ruas garis AB direfleksikan menjadi A'B', maka pernyataan yang benar adalah...",
+                image: "gambar/soal_refleksi_garis.jpg", alt: "Gambar garis AB direfleksikan menjadi A'B'", // Soal Bergambar 2
+                options: ["Panjang ruas AB sama dengan A'B'", "Panjang ruas AB dua kali garis A'B'", "Garis AB tegak lurus dengan A'B'", "Ruas garis AB berpotongan di A'B'"],
+                correct: 0,
+                explanation: "Sifat 3.3 menyatakan bahwa pada refleksi ruas garis, panjang ruas garis AB sama dengan panjang A'B', dan ruas garis AA' sejajar dengan garis BB'."
+            },
+            {
+                text: "Bayangan titik A(-1, 1) jika direfleksikan terhadap sumbu y memiliki koordinat...",
+                image: "", alt: "",
+                options: ["A'(1, 1)  ", "A'(-1, -1)", "A'(1, -1) ", "A'(-1, 1) "],
+                correct: 0,
+                explanation: "Bayangan titik P(x,y) direfleksikan terhadap sumbu y adalah P'(-x, y). Maka A(-1, 1) menjadi A'(1, 1)."
+            },
+            {
+                text: "Titik P(x,y) direfleksikan terhadap garis y = x. Aturan transformasi untuk mencari titik bayangannya adalah...",
+                image: "", alt: "",
+                options: ["P'(y, x)  ", "P'(-y, -x)", "P'(-x, -y)", "P'(x, -y) "],
+                correct: 0,
+                explanation: "Sifat 3.5.a menyatakan bayangan dari titik P(x,y) yang direfleksikan terhadap garis y = x adalah P'(y, x)."
+            },
+            {
+                text: "Hasil bayangan refleksi titik Z(3, -4) terhadap garis x = 2 adalah titik Z' dengan koordinat...",
+                image: "", alt: "",
+                options: ["Z'(1, -4) ", "Z'(5, -4) ", "Z'(3, 8)  ", "Z'(3, 0)  "],
+                correct: 0,
+                explanation: "Sifat refleksi terhadap garis x=k adalah P'(2k-x, y). Maka Z'(2(2)-3, -4) = Z'(4-3, -4) = Z'(1, -4)."
+            },
+            // ROTASI (5 Soal)
+            {
+                text: "Dalam transformasi geometri, rotasi yang arah perputarannya searah dengan perputaran jarum jam disebut...",
+                image: "gambar/soal_rotasi_arah.jpg", alt: "Gambar Bianglala / Arah Rotasi", // Soal Bergambar 3
+                options: ["Arah putaran negatif", "Arah putaran positif", "Arah putaran absolut", "Arah putaran relatif"],
+                correct: 0,
+                explanation: "Rotasi yang searah dengan arah perputaran jarum jam disebut arah negatif, sedangkan berlawanan jarum jam disebut arah positif."
+            },
+            {
+                text: "Bayangan titik (x,y) dari hasil rotasi sebesar 90 derajat berlawanan arah jarum jam terhadap titik pusat (0,0) adalah...",
+                image: "", alt: "",
+                options: ["(-y, x)   ", "(y, -x)   ", "(-x, -y)  ", "(y, x)    "],
+                correct: 0,
+                explanation: "Berdasarkan Tabel 3.19, rotasi 90 derajat berlawanan arah jarum jam dari titik (x,y) menghasilkan bayangan (-y, x)."
+            },
+            {
+                text: "Titik P(5, -3) dirotasikan sebesar 90 derajat berlawanan arah jarum jam terhadap pusat (0,0). Koordinat bayangannya adalah...",
+                image: "", alt: "",
+                options: ["P'(3, 5)  ", "P'(-3, -5)", "P'(5, 3)  ", "P'(-5, 3) "],
+                correct: 0,
+                explanation: "Gunakan aturan rotasi 90 derajat (-y, x). Titik P(5, -3) akan menjadi P'(-(-3), 5) = P'(3, 5)."
+            },
+            {
+                text: "Rotasi sebuah titik sebesar 180 derajat (baik searah maupun berlawanan arah jarum jam) terhadap pusat (0,0) memetakan titik (x,y) menjadi...",
+                image: "", alt: "",
+                options: ["(-x, -y)  ", "(y, x)    ", "(-y, -x)  ", "(x, -y)   "],
+                correct: 0,
+                explanation: "Rotasi 180 derajat memiliki efek yang sama dengan refleksi terhadap titik pusat, yaitu memetakan (x,y) menjadi (-x, -y)."
+            },
+            {
+                text: "Bayangan yang dihasilkan dari rotasi sebuah bangun datar memiliki karakteristik tertentu. Karakteristik tersebut adalah...",
+                image: "", alt: "",
+                options: ["Bentuk dan ukuran tetap sama", "Bentuk berubah menjadi simetri", "Ukuran bertambah sesuai sudut", "Bentuk tetap tapi ukuran kecil"],
+                correct: 0,
+                explanation: "Rotasi termasuk transformasi kaku. Jika objek dikenakan rotasi, bayangannya memiliki bentuk dan ukuran yang sama dengan objek aslinya."
+            },
+            // KEKONGRUENAN (5 Soal)
+            {
+                text: "Dua buah segi banyak (poligon) dikatakan saling kongruen jika memenuhi syarat-syarat mutlak berikut, kecuali...",
+                image: "gambar/soal_kongruen.jpg", alt: "Gambar Rumah Adat / Bentuk Kongruen", // Soal Bergambar 4
+                options: ["Luas dari bangun selalu beda", "Bentuk dan ukuran harus sama", "Sudut bersesuaian sama besar", "Sisi bersesuaian sama panjang"],
+                correct: 0,
+                explanation: "Syarat kongruen adalah bentuk dan ukurannya sama. Sisi-sisi dan sudut-sudut yang bersesuaian harus persis sama. Jika luasnya selalu beda, maka bangun tersebut tidak kongruen."
+            },
+            {
+                text: "Jika dua segitiga memiliki ketiga pasang sisi yang bersesuaian sama panjang, maka kriteria kekongruenan tersebut dinamakan...",
+                image: "", alt: "",
+                options: ["Sisi-Sisi-Sisi (S.S.S)  ", "Sisi-Sudut-Sisi (S.Sd.S)", "Sudut-Sisi-Sudut(Sd.S.Sd)", "Sudut-Sudut-Sudut(Sd.Sd)"],
+                correct: 0,
+                explanation: "Kriteria S.S.S berarti tiga sisi segitiga pertama sama panjang dengan tiga sisi segitiga kedua, sehingga segitiga tersebut kongruen."
+            },
+            {
+                text: "Kriteria Sd.S.Sd pada penentuan kekongruenan dua buah segitiga memiliki arti bahwa bangun tersebut memiliki...",
+                image: "", alt: "",
+                options: ["Dua sudut dan satu sisi diapitnya sama", "Satu sudut dan dua sisi diapitnya sama", "Tiga buah sudut saling sama besar", "Tiga buah sisi berurutan sama panjang"],
+                correct: 0,
+                explanation: "Kriteria Sd.S.Sd berarti jika dua sudut sama besar dan sisi di antara (diapit) kedua sudut tersebut sama panjang, maka dua segitiga kongruen."
+            },
+            {
+                text: "Apakah sebuah persegi panjang dan sebuah jajar genjang yang memiliki panjang keempat sisi yang bersesuaian sama panjang dapat dikatakan kongruen?",
+                image: "", alt: "",
+                options: ["Tidak, karena besar sudutnya beda", "Ya, karena sisi-sisinya sama panjang", "Ya, karena keliling kedua bangun sama", "Tidak, karena luas permukaannya beda"],
+                correct: 0,
+                explanation: "Meskipun sisi-sisinya sama panjang, persegi panjang dan jajar genjang tidak kongruen karena besar sudut-sudut dalamnya tidak sama (persegi panjang 90 derajat, jajar genjang tidak)."
+            },
+            {
+                text: "Transformasi translasi, refleksi, dan rotasi sering disebut sebagai transformasi kaku. Hal ini dikarenakan transformasi tersebut...",
+                image: "", alt: "",
+                options: ["Tidak mengubah bentuk & ukuran", "Menghasilkan bayangan diperbesar", "Selalu berpusat di titik (0,0)", "Menghasilkan efek cermin absolut"],
+                correct: 0,
+                explanation: "Translasi, refleksi, dan rotasi tidak mengubah bentuk dan ukuran objek yang ditransformasikan. Karena alasan ini, ketiganya disebut transformasi kaku."
+            },
+            // DILATASI (5 Soal)
+            {
+                text: "Bayangan dari titik A(x, y) yang didilatasikan terhadap pusat O(0,0) dengan faktor skala k memiliki koordinat...",
+                image: "gambar/soal_dilatasi_titik.jpg", alt: "Gambar Titik A didilatasikan terhadap pusat O", // Soal Bergambar 5
+                options: ["A'(kx, ky)  ", "A'(x+k, y+k)", "A'(x/k, y/k)", "A'(k-x, k-y)"],
+                correct: 0,
+                explanation: "Berdasarkan konsep dilatasi pusat (0,0), bayangan dari titik A(x,y) dengan faktor skala k adalah A'(kx, ky)."
+            },
+            {
+                text: "Jika suatu bangun datar didilatasikan dengan faktor skala k = 2, maka pernyataan yang tepat tentang bayangannya adalah...",
+                image: "", alt: "",
+                options: ["Bangun diperbesar 2 kali", "Bangun diperkecil 2 kali", "Bangun diputar 2 derajat", "Bangun digeser 2 satuan"],
+                correct: 0,
+                explanation: "Faktor skala lebih dari 1 (misal k=2) menandakan pembesaran. Bangun akan diperbesar menjadi 2 kali lipat dari ukuran semula."
+            },
+            {
+                text: "Diketahui titik A(-2, 1). Jika titik tersebut didilatasikan dengan pusat (0,0) dan faktor skala 2, maka koordinat bayangannya adalah...",
+                image: "", alt: "",
+                options: ["A'(-4, 2) ", "A'(-1, 0.5)", "A'(0, 3)  ", "A'(2, 2)  "],
+                correct: 0,
+                explanation: "Menggunakan aturan (kx, ky), bayangan titik A(-2, 1) dengan k=2 adalah A'(2*(-2), 2*1) = A'(-4, 2)."
+            },
+            {
+                text: "Bayangan dari titik A(x, y) yang didilatasikan terhadap pusat P(a, b) dan faktor skala k dapat dihitung dengan rumus...",
+                image: "", alt: "",
+                options: ["(k(x-a)+a, k(y-b)+b)", "(k(x+a)-a, k(y+b)-b)", "(kx - a, ky - b)    ", "((x-a)/k, (y-b)/k)  "],
+                correct: 0,
+                explanation: "Sifat 3.11 menyatakan dilatasi terhadap pusat P(a,b) dengan faktor skala k memiliki bayangan A'(k(x-a)+a, k(y-b)+b)."
+            },
+            {
+                text: "Penulisan notasi [O, k] pada operasi transformasi geometri digunakan untuk merepresentasikan...",
+                image: "", alt: "",
+                options: ["Dilatasi pusat O faktor k", "Rotasi pusat O sudut k ", "Translasi O sejauh k   ", "Refleksi O cermin k    "],
+                correct: 0,
+                explanation: "Dilatasi dengan pusat O dan faktor skala k dinotasikan secara matematis dengan lambang [O, k]."
+            }
+        ];
+
+        /* === VARIABEL STATE === */
+        let shuffledQuestions = [];
+        let currentQIndex = 0;
+        let score = 0; // Menggunakan sistem persen
+        let correctlyAnswered = 0;
+        let isAnsweredFlag = false; // Sistem Flagging (Limiter)
+        let currentUser = { nama: '', kelas: '', mapel: 'Matematika' };
+
+        /* === FUNGSI UTILITAS === */
+        // Mengacak array (Fisher-Yates)
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        /* === SISTEM DATA LOKAL === */
+        function loadHistory() {
+            const tableBody = document.getElementById('login-history-table');
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis_MTK9_Transformasi')) || [];
+            
+            if(dataRekap.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center">Belum ada data</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            // Tampilkan max 5 riwayat terbaru agar rapi di layar
+            dataRekap.slice(-5).reverse().forEach(row => {
+                html += `<tr><td>${row.nama}</td><td>${row.kelas}</td><td>${row.waktu}</td><td><b>${row.nilai}</b></td></tr>`;
+            });
+            tableBody.innerHTML = html;
+        }
+
+        function saveScore(finalScore) {
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis_MTK9_Transformasi')) || [];
+            const d = new Date();
+            const waktuStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${d.getMinutes()}`;
+            
+            dataRekap.push({
+                nama: currentUser.nama,
+                kelas: currentUser.kelas,
+                mapel: currentUser.mapel,
+                nilai: finalScore,
+                waktu: waktuStr
+            });
+            
+            localStorage.setItem('dataKuis_MTK9_Transformasi', JSON.stringify(dataRekap));
+        }
+
+        /* === LOGIKA KUIS === */
+        function startQuiz() {
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+
+            if(!nama || !kelas) {
+                alert("Harap isi Nama dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            // Set Data
+            currentUser.nama = nama;
+            currentUser.kelas = kelas;
+
+            // Reset Variabel Secara Menyeluruh
+            currentQIndex = 0;
+            correctlyAnswered = 0;
+            score = 0;
+            
+            // Acak Soal
+            let qCopy = JSON.parse(JSON.stringify(questionBank)); // Deep copy
+            shuffledQuestions = shuffleArray(qCopy);
+
+            // Ganti Layar
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnsweredFlag = false; // Reset flag limiter per soal
+            document.getElementById('discussion-box').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-finish').style.display = 'none';
+            
+            // Tombol prev logic
+            const btnPrev = document.getElementById('btn-prev');
+            btnPrev.style.visibility = currentQIndex > 0 ? 'visible' : 'hidden';
+
+            const qData = shuffledQuestions[currentQIndex];
+            
+            // Update Text & Skor Sementara
+            document.getElementById('question-tracker').innerText = `Soal: ${currentQIndex + 1} / ${shuffledQuestions.length}`;
+            let livePercent = Math.round((correctlyAnswered / shuffledQuestions.length) * 100);
+            document.getElementById('live-score').innerText = `Skor Sementara: ${livePercent}`;
+            document.getElementById('question-text').innerText = qData.text;
+
+            // Update Image
+            const imgEl = document.getElementById('question-img');
+            if(qData.image) {
+                imgEl.src = qData.image;
+                imgEl.alt = qData.alt;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+                imgEl.src = "";
+            }
+
+            // Update Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            // PERUBAHAN: Tambahkan properti 'id' agar sistem tidak bingung dengan spasi
+            let optArray = qData.options.map((opt, index) => ({
+                id: index, // Menyimpan identitas asli jawaban
+                text: opt,
+                isCorrect: (index === qData.correct)
+            }));
+            
+            // Acak kemunculan pilihan jawaban
+            optArray = shuffleArray(optArray);
+
+            optArray.forEach((optData) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = optData.text;
+                
+                // PERUBAHAN: Tanamkan data status benar/salah langsung ke dalam tombol
+                btn.dataset.isCorrect = optData.isCorrect;
+
+                // Lempar ID jawaban, bukan lagi teksnya
+                btn.onclick = () => handleAnswer(btn, optData.id, optData.isCorrect, qData.explanation);
+                
+                // Simpan status jika pernah dijawab agar navigasi mundur aman
+                if(qData.userAnswered) {
+                    btn.disabled = true;
+                    if(optData.isCorrect) btn.classList.add('correct');
+                    // Menggunakan pengecekan ID, bukan teks
+                    if(qData.userSelectedId === optData.id && !optData.isCorrect) btn.classList.add('wrong');
+                }
+                
+                optsContainer.appendChild(btn);
+            });
+
+            // Tampilkan pembahasan jika soal sudah pernah dijawab
+            if(qData.userAnswered) {
+                document.getElementById('discussion-text').innerText = qData.explanation;
+                document.getElementById('discussion-box').style.display = 'block';
+                checkNavButtons();
+            }
+        }
+
+        function handleAnswer(btnElement, selectedId, isCorrect, explanation) {
+            if(isAnsweredFlag) return; // Mencegah klik ganda
+            isAnsweredFlag = true;
+
+            const qData = shuffledQuestions[currentQIndex];
+            qData.userAnswered = true;
+            qData.userSelectedId = selectedId; // PERUBAHAN: Simpan ID, bukan teks
+
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Kunci semua jawaban dan panggil warna
+            buttons.forEach(b => {
+                b.disabled = true; 
+                // PERUBAHAN: Pastikan jawaban yang benar SELALU berwarna hijau, apapun yang dipilih siswa
+                if(b.dataset.isCorrect === 'true') {
+                    b.classList.add('correct');
+                }
+            });
+
+            if(isCorrect) {
+                correctlyAnswered++;
+                // Tombol benar sudah diwarnai hijau oleh perulangan di atas
+            } else {
+                // Jika salah, warnai merah tombol yang diklik siswa
+                btnElement.classList.add('wrong');
+            }
+
+            // Tampilkan Pembahasan
+            document.getElementById('discussion-text').innerHTML = explanation;
+            document.getElementById('discussion-box').style.display = 'block';
+
+            // Perbarui Skor Sementara
+            let livePercent = Math.round((correctlyAnswered / shuffledQuestions.length) * 100);
+            if(livePercent > 100) livePercent = 100; 
+            document.getElementById('live-score').innerText = `Skor Sementara: ${livePercent}`;
+
+            checkNavButtons();
+        }
+
+        function checkNavButtons() {
+            if(currentQIndex < shuffledQuestions.length - 1) {
+                document.getElementById('btn-next').style.display = 'block';
+            } else {
+                document.getElementById('btn-finish').style.display = 'block';
+            }
+        }
+
+        function nextQuestion() {
+            if(currentQIndex < shuffledQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQIndex > 0) {
+                currentQIndex--;
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            // Kalkulasi Final Limit 100
+            let finalScore = Math.round((correctlyAnswered / shuffledQuestions.length) * 100);
+            if(finalScore > 100) finalScore = 100;
+
+            alert(`Selamat ${currentUser.nama}, Kuis Selesai!\nSkor Akhir Anda: ${finalScore}`);
+            
+            // Simpan ke localStorage untuk rekap.html
+            saveScore(finalScore);
+
+            // Kembali ke layar awal & muat ulang riwayat
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            
+            // Bersihkan form
+            document.getElementById('input-nama').value = '';
+            document.getElementById('input-kelas').value = '';
+            loadHistory();
+        }
+
+        // Init
+        window.onload = () => {
+            loadHistory();
+        };
+    </script>
+</body>
+</html>

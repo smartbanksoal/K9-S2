@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBankSoal - Kuis Interaktif</title>
+    <style>
+        /* Tampilan Umum & Warna-Warni Menarik */
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --danger: #f44336;
+            --background: #f0f8ff;
+            --text-dark: #333;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none; /* Anti Copy-Paste */
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--secondary), #9c27b0);
+            color: var(--white);
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            flex: 1;
+            width: 90%;
+            border-top: 5px solid var(--accent);
+        }
+
+        /* Screen Management */
+        #quiz-screen, #result-screen {
+            display: none;
+        }
+
+        /* Form Log In */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        /* Buttons */
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s, background 0.2s;
+            color: var(--white);
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-start { background-color: var(--primary); width: 100%; margin-top: 10px;}
+        .btn-home { background-color: var(--accent); color: white; margin-bottom: 20px; display: block; text-align: center; text-decoration: none; width: 100%; box-sizing: border-box;}
+        .btn-nav { background-color: #607D8B; margin-top: 15px;}
+        
+        /* History Table */
+        .history-section {
+            margin-top: 30px;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th { background-color: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        /* Quiz UI */
+        .reading-text {
+            background-color: #f8f9fa;
+            border-left: 5px solid var(--secondary);
+            padding: 15px;
+            margin-bottom: 20px;
+            font-style: italic;
+            color: #444;
+            border-radius: 4px;
+            line-height: 1.6;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background-color: #f1f1f1;
+            color: var(--text-dark);
+            text-align: left;
+            border: 2px solid #ddd;
+        }
+        .option-btn:hover { background-color: #e3f2fd; }
+        .option-btn.correct { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .option-btn.wrong { background-color: var(--danger); color: white; border-color: var(--danger); }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* Explanation & Score */
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            display: none;
+            border-radius: 5px;
+        }
+        .live-score {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--text-dark);
+            color: #ccc;
+            text-align: center;
+            padding: 10px;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="header">
+        Kode Soal: ENG-K9-S2
+    </div>
+
+    <div class="container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="login-screen">
+            <h2 style="text-align: center; color: var(--secondary);">Mulai Kuis SmartBankSoal</h2>
+            
+            <div class="form-group">
+                <label for="studentName">Nama Lengkap:</label>
+                <input type="text" id="studentName" placeholder="Masukkan nama lengkap Anda" required>
+            </div>
+            <div class="form-group">
+                <label for="studentClass">Kelas:</label>
+                <input type="text" id="studentClass" placeholder="Masukkan kelas Anda (contoh: 9A)" required>
+            </div>
+            
+            <button class="btn-start" onclick="startQuiz()">Mulai Kuis</button>
+
+            <div class="history-section">
+                <a href="../index.html" class="btn-home" style="display:inline-block; padding: 12px 20px; border-radius: 8px;">Kembali ke Home</a>
+                <h3>Riwayat Skor Anda</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Nilai</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- History appended here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="quiz-screen">
+            <div class="live-score" id="live-score-display">Skor Sementara: 0</div>
+            
+            <!-- Kotak Teks Bacaan Baru -->
+            <div id="q-reading" class="reading-text" style="display: none;"></div>
+
+            <img id="q-image" class="question-image" src="" alt="Gambar Soal" style="display: none;">
+            
+            <div class="question-text" id="q-text">Pertanyaan akan muncul di sini...</div>
+            
+            <div class="options-container" id="q-options"></div>
+
+            <div class="explanation" id="q-explanation"></div>
+
+            <div class="nav-buttons">
+                <button class="btn-nav" id="btn-prev" onclick="prevQuestion()" style="visibility: hidden;">Sebelumnya</button>
+                <button class="btn-nav" id="btn-next" onclick="nextQuestion()">Selanjutnya</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULT -->
+        <div id="result-screen">
+            <h2 style="text-align: center; color: var(--primary);">Kuis Selesai!</h2>
+            <div style="text-align: center; font-size: 1.2rem; margin: 20px 0;">
+                <p>Nama: <span id="res-name" style="font-weight:bold;"></span></p>
+                <p>Kelas: <span id="res-class" style="font-weight:bold;"></span></p>
+                <h1 style="font-size: 3rem; color: var(--accent); margin: 10px 0;"><span id="res-score"></span>/100</h1>
+            </div>
+            <button class="btn-start" onclick="saveAndReturn()">Simpan & Kembali ke Halaman Utama</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let scoreCounter = 0;
+        let userName = "";
+        let userClass = "";
+        let shuffledQuestions = [];
+        let userAnswersFlag = [];
+
+        // Kumpulan Teks Referensi
+        const textGalangBazaar = "<strong>Read the text below:</strong><br>Yesterday, Galang participated in a school charity bazaar to sell his preloved (used) goods. His main purpose was to raise funds for the Bhinneka Orphanage. On his table, he displayed a pair of clean sneakers. The upper parts of the sneakers were gray and made of canvas. He also sold two big backpacks. A buyer asked for the price, and Galang offered a special price, saying, 'You can get these two backpacks for eighty thousand rupiahs total.'";
+        const textInternetSafety = "<strong>Internet Safety Rules:</strong><br>When finding information online, the first step is to go to a search engine. Remember that web addresses ending with '.gov' are operated by the government. To verify if a link is safe, simply hover your mouse cursor over it. Beware of unsolicited text messages as they are common online scams. Always use a strong password that is more than ten characters long, and keep your personal information private to stay safe.";
+        const textMerdekaShop = "<strong>Merdeka Friday Shop:</strong><br>The students established the Merdeka Friday Shop. It is a small charity shop run by student volunteers. Its main objective is to sell a variety of used items at low prices. However, they strictly do not accept unsafe items like medication, food, or expensive jewelry for donation.";
+        const textMonita = "<strong>Read the text below:</strong><br>Monita and her friends decided to make a wall decoration from upcycled materials. They collected small, circular, blue plastic caps to build a nice fish decoration. To complete the artwork, Monita decided to use triangular shaped paper for the tail because it deeply resembles the shape of a fish tail.";
+
+        const questionsData = [
+            {
+                story: "<strong>Read the text below:</strong><br>For a STEM project, the students created 'The Robotic Arm'. It is mostly crafted using everyday recycled materials such as cardboard, plastic straws, elastic bands, and white strings.",
+                img: "gambar/robotic_arm.jpg",
+                text: "What is the main material used for making this robotic arm toy?",
+                options: ["Cardboard and plastic straws", "Plastics and thick glasses", "Metal plates and aluminum", "Rubber bands and strings"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Berdasarkan teks, 'The Robotic Arm' dibuat menggunakan cardboard (kardus) dan straws (sedotan)."
+            },
+            {
+                story: "<strong>Read the text below:</strong><br>Monita and her friends decided to make a wall decoration from upcycled materials. They collected small, circular, blue plastic caps to build a nice fish decoration.",
+                img: "gambar/bottle_caps.jpg",
+                text: "What creative decoration can we build from these circular plastic caps?",
+                options: ["A nice fish decoration", "A small robotic arm toy", "A school study backpack", "A large water container"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Teks menyebutkan mereka membuat hiasan berbentuk ikan (fish decoration) dari tutup botol."
+            },
+            {
+                story: "<strong>Read the text below:</strong><br>In his art class, Made created a beautiful, round, colorful lantern. The original material he used was used clear plastic bottles that he cut and painted.",
+                img: "gambar/lantern.jpg",
+                text: "What is the original material used to create this round colorful lantern?",
+                options: ["Used thick plastic bottles", "Used clear glass bottles", "Used heavy metal plates", "Used color paper sheets"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Teks menyatakan bahwa bahan aslinya adalah botol plastik bekas (used clear plastic bottles)."
+            },
+            {
+                story: textGalangBazaar,
+                img: "gambar/sneakers.jpg",
+                text: "According to the bazaar text, what is the upper part of the sneakers made of?",
+                options: ["Thick strong gray canvas", "Light soft blue rubber", "Dark tough black leather", "Soft smooth yellow cotton"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Teks menyatakan 'The upper parts of the sneakers were gray and made of canvas.'"
+            },
+            {
+                story: textGalangBazaar,
+                img: "gambar/backpack.jpg",
+                text: "How many compartments does the big backpack in the picture have in total?",
+                options: ["It has exactly six compartments", "It has exactly two compartments", "It has exactly ten compartments", "It has exactly one compartment"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Berdasarkan gambar ransel biru di atas, ransel tersebut memiliki enam kompartemen (kantung resleting) utama."
+            },
+            {
+                story: textGalangBazaar,
+                text: "In the dialogue about the bazaar, what is the correct English translation for 'barang bekas'?",
+                options: ["Used materials in general", "New materials in general", "Rare materials in general", "Good materials in general"],
+                answerIndex: 0,
+                explanation: "Pembahasan: 'Barang bekas' (preloved goods) diterjemahkan sebagai 'used materials'."
+            },
+            {
+                story: textMonita,
+                text: "Why did Monita decide to use triangular shaped paper for the tail of the fish?",
+                options: ["It deeply resembles a fish tail", "It deeply resembles a fish head", "It deeply resembles a fish eye", "It deeply resembles a fish fin"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Bentuk segitiga digunakan karena menyerupai ekor ikan."
+            },
+            {
+                text: "People collect plastic caps for charity. What does the word 'charity' mean in this context?",
+                options: ["Helping people in great need", "Buying very expensive goods", "Selling totally broken things", "Keeping highly useful items"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Charity berarti amal/membantu orang yang membutuhkan (Helping people in great need)."
+            },
+            {
+                text: "What is the correct adjective order to describe 'caps / plastic / small / round / blue'?",
+                options: ["Small round blue plastic caps", "Blue small round plastic caps", "Plastic small round blue caps", "Round small blue plastic caps"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Urutan kata sifat yang benar: Size (small) -> Shape (round) -> Color (blue) -> Material (plastic) -> Noun (caps)."
+            },
+            {
+                text: "What does the store promotion 'Buy 2 Get 1 Free' literally mean for the buyers?",
+                options: ["Pay for two items get three", "Pay for one item get two", "Pay for three items get two", "Pay for two items get two"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Membayar 2 barang, mendapat 3 barang (1 gratis)."
+            },
+            {
+                story: textGalangBazaar,
+                text: "Where was Galang selling his preloved items to raise funds for the orphanage?",
+                options: ["At the local school bazaar", "At the local online market", "At the local supermarket", "At the local grocery store"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Galang berpartisipasi di bazar amal sekolah (school charity bazaar)."
+            },
+            {
+                story: textGalangBazaar,
+                text: "How much did Galang offer to sell the two backpacks together at the special price?",
+                options: ["Eighty thousand rupiahs total", "Fifty thousand rupiahs total", "Seventy thousand rupiahs total", "Twenty thousand rupiahs total"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Galang menawarkannya seharga 80.000 rupiah (eighty thousand rupiahs)."
+            },
+            {
+                story: textGalangBazaar,
+                text: "What was Galang's main purpose for participating in selling his preloved items?",
+                options: ["To raise funds for an orphanage", "To buy a new robotic arm toy", "To clean up his dirty bedroom", "To get money for a new phone"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Tujuan utamanya adalah mengumpulkan dana untuk Panti Asuhan Bhinneka (raise funds for the Bhinneka Orphanage)."
+            },
+            {
+                story: textMerdekaShop,
+                text: "What is the main objective of the Merdeka Friday Shop established by the students?",
+                options: ["To sell variety of used items", "To throw away broken items", "To buy expensive new items", "To hide unwanted old items"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Tujuan utamanya adalah menjual berbagai barang bekas (sell variety of used items)."
+            },
+            {
+                story: textMerdekaShop,
+                text: "According to the charity shop rules, which item is strictly NOT accepted for donation?",
+                options: ["Unsafe and unhealthy medication", "Clean and used second clothes", "Educational and used school books", "Comfortable and used clean shoes"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Mereka tidak menerima obat-obatan (medication), makanan, dan perhiasan."
+            },
+            {
+                story: textMerdekaShop,
+                text: "Change this passive sentence from the text to active: 'It is run by student volunteers.'",
+                options: ["Student volunteers naturally run it", "Student volunteers naturally ran it", "Student volunteers naturally runs it", "Student volunteers naturally run them"],
+                answerIndex: 0,
+                explanation: "Pembahasan: 'It is run by student volunteers' menjadi 'Student volunteers run it'."
+            },
+            {
+                story: textInternetSafety,
+                text: "What is the very first step we should take to find online information on the internet?",
+                options: ["Go directly to a search engine", "Check the article published date", "Read the full complete article", "Click the large enter button"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Langkah pertama adalah pergi ke mesin pencari (go to a search engine)."
+            },
+            {
+                story: textInternetSafety,
+                text: "If a web address ends with '.gov', what does it indicate about the website operator?",
+                options: ["It is operated by the government", "It is operated by the local school", "It is operated by a private company", "It is operated by a known charity"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Dioperasikan oleh pemerintah (government)."
+            },
+            {
+                story: textInternetSafety,
+                text: "What simple action should we do to verify a link is safe before clicking it?",
+                options: ["Hover the mouse cursor over it", "Click the provided link twice", "Delete the suspicious email text", "Reply directly to the sender"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Arahkan kursor mouse ke atasnya (hover the mouse cursor over it)."
+            },
+            {
+                story: textInternetSafety,
+                text: "Which of the following is a common example of a dangerous online scam?",
+                options: ["Unsolicited unknown text messages", "Official verified school website", "Secure protected network connection", "Government official email address"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Pesan teks yang tidak diminta (unsolicited text messages) adalah contoh penipuan umum."
+            },
+            {
+                story: textInternetSafety,
+                text: "According to internet safety rules, how long should a strong password ideally be?",
+                options: ["More than ten characters long", "Less than ten characters long", "Exactly five characters length", "Only three short numbers long"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Lebih dari 10 karakter (more than ten characters long)."
+            },
+            {
+                story: textInternetSafety,
+                text: "Why is it highly recommended to keep your personal information completely private?",
+                options: ["To stay fully safe online always", "To get a lot more friends online", "To buy extremely cheaper items", "To win a popular online game"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Untuk tetap aman secara online (stay safe online)."
+            },
+            {
+                story: "<strong>Read the text below:</strong><br>For his history assignment, Galang is writing a short biography about a national hero. He chose to write about Ki Hajar Dewantara, who is widely known as the pioneer of Indonesian education.",
+                text: "In the context of the story, who is mentioned as the pioneer of Indonesian education?",
+                options: ["Ki Hajar Dewantara is the pioneer", "Raden Ajeng Kartini is the pioneer", "B. J. Habibie is the real pioneer", "Cut Nyak Dien is the true pioneer"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Teks menyebutkan Ki Hajar Dewantara sebagai pelopor pendidikan Indonesia."
+            },
+            {
+                story: "<strong>Read the text below:</strong><br>In an instruction video, Ibu Ida taught the class how to make a pocket book. The very first step she showed was to fold the paper into eight equal parts.",
+                text: "Based on Ibu Ida's instruction video, what was the first step to make a pocket book?",
+                options: ["Fold the paper into eight parts", "Cut the paper using sharp scissors", "Decorate the book front cover", "Unfold the center vertical fold"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Langkah pertama adalah melipat kertas menjadi delapan bagian."
+            },
+            {
+                story: textInternetSafety,
+                text: "What instruction should we follow to prevent causing trouble to our digital device?",
+                options: ["Never click any suspicious links", "Always share private passwords", "Always click YES on everything", "Never update the device firmware"],
+                answerIndex: 0,
+                explanation: "Pembahasan: Jangan pernah mengklik tautan yang mencurigakan, melainkan hover terlebih dahulu."
+            }
+        ];
+
+        document.addEventListener('copy', function(e){
+            e.preventDefault();
+        });
+
+        function loadHistory() {
+            const tbody = document.getElementById('history-table-body');
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            
+            tbody.innerHTML = '';
+            if(dataRekap.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Belum ada riwayat.</td></tr>';
+                return;
+            }
+
+            const displayData = dataRekap.slice(-5).reverse();
+            displayData.forEach(d => {
+                if(d.mapel && d.mapel.includes("ENG-K9-S2")) {
+                    tbody.innerHTML += `<tr>
+                        <td>${d.nama}</td>
+                        <td>${d.kelas}</td>
+                        <td><strong>${d.nilai}</strong></td>
+                        <td>${d.waktu}</td>
+                    </tr>`;
+                }
+            });
+        }
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('studentName').value.trim();
+            userClass = document.getElementById('studentClass').value.trim();
+
+            if(!userName || !userClass) {
+                alert("Silakan isi Nama dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+
+            currentQuestionIndex = 0;
+            scoreCounter = 0;
+            userAnswersFlag = new Array(questionsData.length).fill(null);
+
+            let indices = Array.from(Array(questionsData.length).keys());
+            indices = shuffleArray(indices);
+            
+            shuffledQuestions = indices.map(index => {
+                let q = JSON.parse(JSON.stringify(questionsData[index])); 
+                let originalAnswerText = q.options[q.answerIndex];
+                q.options = shuffleArray(q.options);
+                q.answerIndex = q.options.indexOf(originalAnswerText);
+                return q;
+            });
+
+            updateLiveScore();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = shuffledQuestions[currentQuestionIndex];
+            
+            // Tampilkan Teks Bacaan jika ada
+            const readingEl = document.getElementById('q-reading');
+            if(q.story) {
+                readingEl.innerHTML = q.story;
+                readingEl.style.display = 'block';
+            } else {
+                readingEl.style.display = 'none';
+            }
+
+            document.getElementById('q-text').innerHTML = `Soal ${currentQuestionIndex + 1}/${shuffledQuestions.length}:<br><br>${q.text}`;
+            
+            const imgEl = document.getElementById('q-image');
+            if(q.img) {
+                imgEl.src = q.img;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+            }
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = optText;
+                
+                if(userAnswersFlag[currentQuestionIndex] !== null) {
+                    btn.disabled = true;
+                    if(index === q.answerIndex) btn.classList.add('correct');
+                    else if(userAnswersFlag[currentQuestionIndex] === index) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectOption(index, btn);
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            const expEl = document.getElementById('q-explanation');
+            if(userAnswersFlag[currentQuestionIndex] !== null) {
+                expEl.innerHTML = q.explanation;
+                expEl.style.display = 'block';
+            } else {
+                expEl.style.display = 'none';
+            }
+
+            document.getElementById('btn-prev').style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-next').innerText = currentQuestionIndex === shuffledQuestions.length - 1 ? 'Selesai' : 'Selanjutnya';
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            const q = shuffledQuestions[currentQuestionIndex];
+            const allBtns = document.getElementById('q-options').children;
+
+            for(let btn of allBtns) btn.disabled = true;
+
+            if(selectedIndex === q.answerIndex) {
+                btnElement.classList.add('correct');
+                userAnswersFlag[currentQuestionIndex] = selectedIndex; 
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[q.answerIndex].classList.add('correct');
+                userAnswersFlag[currentQuestionIndex] = selectedIndex; 
+            }
+
+            const expEl = document.getElementById('q-explanation');
+            expEl.innerHTML = q.explanation;
+            expEl.style.display = 'block';
+
+            updateLiveScore();
+        }
+
+        function updateLiveScore() {
+            let correctCount = 0;
+            userAnswersFlag.forEach((ans, i) => {
+                if(ans === shuffledQuestions[i].answerIndex) correctCount++;
+            });
+
+            let calculatedScore = Math.round((correctCount / shuffledQuestions.length) * 100);
+            scoreCounter = Math.min(100, calculatedScore); 
+            
+            document.getElementById('live-score-display').innerText = `Skor Sementara: ${scoreCounter}`;
+        }
+
+        function nextQuestion() {
+            if(currentQuestionIndex < shuffledQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            updateLiveScore();
+
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('res-name').innerText = userName;
+            document.getElementById('res-class').innerText = userClass;
+            document.getElementById('res-score').innerText = scoreCounter;
+
+            const currentData = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            
+            currentData.push({
+                nama: userName,
+                kelas: userClass,
+                mapel: 'Bahasa Inggris (ENG-K9-S2)',
+                nilai: scoreCounter,
+                waktu: new Date().toLocaleString('id-ID')
+            });
+            
+            localStorage.setItem('dataKuis', JSON.stringify(currentData));
+        }
+
+        function saveAndReturn() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentClass').value = '';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            loadHistory();
+        }
+
+        window.onload = loadHistory;
+    </script>
+</body>
+</html>

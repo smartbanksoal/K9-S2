@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: PAI Kelas 9</title>
+    <style>
+        /* Desain Umum & Anti Copy Paste */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            color: #333;
+            user-select: none; /* Anti block/copy */
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Footer */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        /* Container Layar */
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            flex-grow: 1;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* Login Screen */
+        .login-box {
+            text-align: center;
+        }
+        .login-box input {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .btn-elegant {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-elegant:hover { background: #2980b9; transform: scale(1.05); }
+        .btn-home { background: #e74c3c; margin-bottom: 20px;}
+        .btn-home:hover { background: #c0392b; }
+
+        /* Tabel Riwayat Skor */
+        .history-container {
+            margin-top: 30px;
+            text-align: left;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th { background-color: #f2f2f2; }
+
+        /* Quiz Screen */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .score-live {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .img-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        .img-desc {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+        }
+        .option-btn:hover:not(:disabled) { background: #e9ecef; }
+        .option-btn.correct { background: #2ecc71 !important; color: white; border-color: #27ae60; }
+        .option-btn.wrong { background: #e74c3c !important; color: white; border-color: #c0392b; }
+        .option-btn:disabled { cursor: not-allowed; }
+
+        /* Discussion Box */
+        .discussion-box {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e1f5fe;
+            border-left: 5px solid #03a9f4;
+            border-radius: 4px;
+        }
+
+        /* Nav Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .nav-btn:hover { background: #7f8c8d; }
+        .nav-btn.btn-next { background: #2ecc71; }
+        .nav-btn.btn-next:hover { background: #27ae60; }
+
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false" oncut="return false" onpaste="return false">
+
+    <header>
+        Kode Soal: PAI-K9-S2
+    </header>
+
+    <div class="container">
+        <!-- Screen 1: Login -->
+        <div id="login-screen" class="screen active login-box">
+            <h2>Selamat Datang di Kuis Interaktif</h2>
+            <p>Silakan masukkan identitas Anda untuk memulai.</p>
+            <input type="text" id="input-nama" placeholder="Masukkan Nama Lengkap" required>
+            <input type="text" id="input-kelas" placeholder="Masukkan Kelas" required>
+            <br>
+            <button class="btn-elegant" onclick="mulaiKuis()">Mulai Kuis</button>
+            <br><br>
+            <!-- Tombol kembali ke home di luar folder -->
+            <a href="../index.html" class="btn-elegant btn-home">Kembali ke Home</a>
+
+            <div class="history-container">
+                <h3>Riwayat Skor</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Nilai</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- History di-load via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Screen 2: Kuis -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div>Soal <span id="current-q-num">1</span> dari <span id="total-q-num">25</span></div>
+                <div class="score-live">Skor Sementara: <span id="live-score">0</span></div>
+            </div>
+
+            <div id="question-container">
+                <div class="question-text" id="question-text">Teks soal akan muncul di sini.</div>
+                
+                <div class="img-container" id="img-container" style="display: none;">
+                    <!-- Jalur input gambar bisa diedit di bagian JS data -->
+                    <img id="q-image" src="" alt="Gambar Soal">
+                    <p class="img-desc" id="q-image-desc"></p>
+                </div>
+
+                <div class="options-grid" id="options-grid">
+                    <!-- Opsi diload via JS -->
+                </div>
+
+                <div class="discussion-box" id="discussion-box">
+                    <strong>Pembahasan:</strong> <span id="discussion-text"></span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="soalSebelumnya()" id="btn-prev">Sebelumnya</button>
+                <button class="nav-btn btn-next" onclick="soalSelanjutnya()" id="btn-next">Selanjutnya</button>
+            </div>
+        </div>
+        
+        <!-- Screen 3: Hasil -->
+        <div id="result-screen" class="screen login-box">
+            <h2>Kuis Selesai!</h2>
+            <p>Terima kasih telah mengerjakan kuis ini, <span id="res-nama"></span>.</p>
+            <h1 style="color: #27ae60; font-size: 3rem;" id="res-score">100</h1>
+            <p>Skor Anda telah disimpan ke dalam sistem.</p>
+            <button class="btn-elegant" onclick="kembaliKeAwal()">Kembali ke Halaman Awal</button>
+        </div>
+    </div>
+
+    <footer>
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </footer>
+
+    <script>
+        /* =========================================
+           DATA SOAL
+           5 Soal bergambar, 20 Soal Teks
+           Kata dalam opsi kurang lebih sama panjang
+           Materi PAI Kelas 9 Semester 2 (Khalifah, Qada/Qadar, Seni, Mazhab, Peradaban)
+           ========================================= */
+        const dbSoal = [
+            // Bab 6: Khalifah & Kasih Sayang
+            {
+                q: "Menurut QS Al-Baqarah ayat 30, apa rencana Allah yang disampaikan kepada para malaikat?",
+                img: null, imgDesc: null,
+                opts: ["Menjadikan manusia sebagai khalifah", "Menciptakan alam semesta yang luas", "Menghancurkan bumi beserta isinya", "Menugaskan malaikat menjaga surga"],
+                ans: "Menjadikan manusia sebagai khalifah",
+                disc: "Allah mengabarkan kepada malaikat hendak menjadikan manusia sebagai khalifah di bumi untuk mengelola semua ciptaan-Nya.[cite: 1]"
+            },
+            {
+                q: "Apa alasan malaikat sempat ragu saat Allah hendak menjadikan manusia sebagai khalifah?",
+                img: null, imgDesc: null,
+                opts: ["Manusia suka merusak dan membunuh", "Manusia makhluk yang paling cerdas", "Manusia akan senantiasa selalu taat", "Manusia memiliki akal dan juga nafsu"],
+                ans: "Manusia suka merusak dan membunuh",
+                disc: "Malaikat khawatir manusia akan membuat kerusakan dan menumpahkan darah di muka bumi.[cite: 1]"
+            },
+            {
+                q: "Kewajiban utama manusia di bumi menurut pesan kandungan QS Al-Qasas ayat 77 adalah...",
+                img: "gambar/soal3_khalifah.jpg", imgDesc: "Ilustrasi manusia menyeimbangkan ibadah dan ikhtiar duniawi",
+                opts: ["Mengutamakan akhirat tanpa melupakan dunia", "Mengutamakan dunia tanpa mengingat akhirat", "Meninggalkan dunia demi kehidupan akhirat", "Meninggalkan akhirat demi kenikmatan dunia"],
+                ans: "Mengutamakan akhirat tanpa melupakan dunia",
+                disc: "QS Al-Qasas 77 menasihatkan agar mengutamakan akhirat namun tidak melupakan kebahagiaan dunia secara seimbang.[cite: 1]"
+            },
+            {
+                q: "Hadis riwayat At-Tirmidzi menyebutkan bahwa orang yang saling penyayang di bumi akan...",
+                img: null, imgDesc: null,
+                opts: ["Disayangi oleh Dzat Maha Penyayang", "Mendapat banyak harta kemewahan dunia", "Dijadikan penguasa kuat di muka bumi", "Dihormati oleh seluruh umat umat manusia"],
+                ans: "Disayangi oleh Dzat Maha Penyayang",
+                disc: "Rasulullah saw. bersabda: Sayangilah yang di bumi maka yang di langit akan menyayangimu.[cite: 1]"
+            },
+            {
+                q: "Sikap yang paling tepat mencerminkan tugas khalifah fil 'ard dalam kehidupan sehari-hari adalah...",
+                img: null, imgDesc: null,
+                opts: ["Menebar kasih sayang kepada sesamanya", "Menguasai sumber daya alam seutuhnya", "Mengalahkan bangsa lain yang berbeda", "Membiarkan kerusakan alam secara bebas"],
+                ans: "Menebar kasih sayang kepada sesamanya",
+                disc: "Khalifah berfungsi untuk memakmurkan bumi, berbuat baik, dan menebarkan kasih sayang sesama makhluk.[cite: 1]"
+            },
+            
+            // Bab 7: Qada dan Qadar
+            {
+                q: "Ketetapan Allah Swt terhadap segala sesuatu sejak zaman azali dalam ajaran Islam dinamakan...",
+                img: null, imgDesc: null,
+                opts: ["Ketetapan Qada pada zaman azali", "Perwujudan Qadar pada masa kini", "Usaha manusia merubah nasib dunia", "Penyerahan diri kehendak sang Ilahi"],
+                ans: "Ketetapan Qada pada zaman azali",
+                disc: "Qada adalah ketetapan Allah Swt terhadap sesuatu sejak zaman azali, sebelum sesuatu itu benar-benar terjadi.[cite: 1]"
+            },
+            {
+                q: "Takdir yang masih melibatkan ikhtiar atau usaha manusia untuk meraihnya dikenal dengan istilah...",
+                img: "gambar/soal7_ikhtiar.jpg", imgDesc: "Ilustrasi seorang anak belajar keras mencapai cita-cita",
+                opts: ["Takdir mu'allaq yang butuh ikhtiar", "Takdir mubram yang bersifat mutlak", "Takdir ilahi untuk para nabi saja", "Takdir yang terjadi pada hari kiamat"],
+                ans: "Takdir mu'allaq yang butuh ikhtiar",
+                disc: "Takdir mu'allaq adalah ketentuan Allah yang masih mengikutsertakan peran ikhtiar manusia, seperti kepandaian melalui belajar.[cite: 1]"
+            },
+            {
+                q: "Contoh dari takdir mubram yang ketetapannya mutlak dan tidak dapat diubah oleh manusia adalah...",
+                img: null, imgDesc: null,
+                opts: ["Kematian dan jenis kelamin seseorang", "Kepandaian dan kesuksesan pekerjaan", "Kekayaan dan kesehatan tubuh manusia", "Kebaikan dan amal perbuatan manusia"],
+                ans: "Kematian dan jenis kelamin seseorang",
+                disc: "Takdir mubram adalah ketetapan mutlak tanpa campur tangan ikhtiar manusia, seperti kematian dan jenis kelamin.[cite: 1]"
+            },
+            {
+                q: "Sikap ikhlas, berlapang dada, dan tidak berputus asa menerima ketetapan Allah merupakan wujud dari...",
+                img: null, imgDesc: null,
+                opts: ["Bukti iman pada qada dan qadar", "Bentuk kelemahan iman seorang hamba", "Rasa takut pada ancaman dari musuh", "Kewajiban manusia menghukum diri"],
+                ans: "Bukti iman pada qada dan qadar",
+                disc: "Menerima dengan ikhlas, sabar, dan bertawakal adalah bukti nyata iman terhadap qada dan qadar.[cite: 1]"
+            },
+            {
+                q: "Allah tidak akan mengubah keadaan suatu kaum sebelum kaum itu mengubah keadaannya sendiri tercantum dalam...",
+                img: "gambar/soal10_tawakal.jpg", imgDesc: "Kaligrafi Al-Qur'an ayat tentang perubahan nasib kaum",
+                opts: ["Surat Ar-Ra'd ayat yang kesebelas", "Surat Al-Baqarah ayat ketiga puluh", "Surat Al-Qasas ayat ketujuh puluh tujuh", "Surat Ali Imran ayat ketiga puluh satu"],
+                ans: "Surat Ar-Ra'd ayat yang kesebelas",
+                disc: "Q.S. Ar-Ra'd [13]: 11 menegaskan pentingnya ikhtiar manusia untuk mengubah keadaannya.[cite: 1]"
+            },
+
+            // Bab 8: Seni Islami
+            {
+                q: "Seni Islam adalah ekspresi keindahan yang tidak boleh bertentangan dengan nilai ajaran universal yaitu...",
+                img: null, imgDesc: null,
+                opts: ["Nilai al-Khair dan juga al-Ma'ruf", "Nilai kebebasan tanpa batas aturan", "Nilai sekuler yang dari luar negeri", "Nilai budaya barat yang sangat bebas"],
+                ans: "Nilai al-Khair dan juga al-Ma'ruf",
+                disc: "Islam menerima aneka ekspresi keindahan selama tidak bertentangan dengan nilai-nilai al-Khair dan al-Ma'ruf.[cite: 1]"
+            },
+            {
+                q: "Dalam mengekspresikan seni, Islam secara tegas melarang keras karya yang bertujuan untuk...",
+                img: "gambar/soal12_seni.jpg", imgDesc: "Ilustrasi pameran karya seni budaya islami yang sopan",
+                opts: ["Membanggakan diri dan bersikap takabbur", "Mengajarkan pesan pesan moral agama", "Menampilkan kaligrafi arab yang indah", "Menyebarkan syiar ajaran agama Islam"],
+                ans: "Membanggakan diri dan bersikap takabbur",
+                disc: "Salah satu batasan berseni adalah tidak mengarah pada sikap takabbur, menjauhi pornografi, dan israf.[cite: 1]"
+            },
+            {
+                q: "Seni suara bernapaskan Islam yang diiringi dengan instrumen alat musik rebana secara khusus dikenal sebagai...",
+                img: null, imgDesc: null,
+                opts: ["Musik hadrah yang penuh dengan pujian", "Musik nasyid dengan teknik suara akapela", "Musik klasik dari zaman benua eropa", "Musik modern tanpa pesan ajaran moral"],
+                ans: "Musik hadrah yang penuh dengan pujian",
+                disc: "Hadrah adalah bentuk seni suara bernapaskan Islam berisi pujian kepada Allah dan rasul diiringi instrumen rebana.[cite: 1]"
+            },
+            {
+                q: "Pelaksanaan lomba Musabaqah Tilawatil Qur'an (MTQ) di Indonesia bertujuan utama untuk memberi apresiasi pada...",
+                img: null, imgDesc: null,
+                opts: ["Seni membaca kitab suci Al-Qur'an", "Seni menulis kaligrafi tulisan Arab", "Seni membangun arsitektur masjid megah", "Seni melukis abstrak dengan warna warni"],
+                ans: "Seni membaca kitab suci Al-Qur'an",
+                disc: "MTQ merupakan wujud apresiasi seni baca Al-Qur'an yang ditujukan agar manusia lebih dekat dengan kitab suci.[cite: 1]"
+            },
+            {
+                q: "Sesuai hadis riwayat Imam Muslim, Rasulullah saw. menegaskan bahwa sesungguhnya Allah itu Maha Indah dan...",
+                img: null, imgDesc: null,
+                opts: ["Sangat mencintai semua nilai keindahan", "Membenci semua hasil karya seni umat", "Melarang manusia menyanyi lagu gembira", "Mengharamkan seni bangunan istana megah"],
+                ans: "Sangat mencintai semua nilai keindahan",
+                disc: "Sabda Nabi: 'Sesungguhnya Allah Maha Indah dan mencintai keindahan' (HR. Muslim).[cite: 1]"
+            },
+
+            // Bab 9: Imam Mazhab
+            {
+                q: "Aliran atau jalan pikiran yang ditempuh oleh seorang imam mujtahid dalam menetapkan suatu hukum fikih disebut...",
+                img: null, imgDesc: null,
+                opts: ["Mazhab dalam bidang hukum ilmu fikih", "Aturan baku dari zaman sahabat nabi", "Tradisi masyarakat di wilayah jazirah Arab", "Kebiasaan para penguasa pada zaman dahulu"],
+                ans: "Mazhab dalam bidang hukum ilmu fikih",
+                disc: "Mazhab adalah fatwa atau jalan pikiran seorang imam mujtahid dalam menetapkan hukum suatu peristiwa.[cite: 1]"
+            },
+            {
+                q: "Tindakan menerima dan mengikuti pendapat seorang ulama dengan cara mengetahui asal alasan atau dalilnya disebut...",
+                img: "gambar/soal17_ittiba.jpg", imgDesc: "Ilustrasi santri mengkaji dalil hadis dari kitab klasik",
+                opts: ["Ittiba' karena mengetahui hukum dalilnya", "Taklid buta tanpa tahu hukum dalilnya", "Ijtihad murni menemukan hukum yang baru", "Talfiq hukum dari berbagai pandangan ulama"],
+                ans: "Ittiba' karena mengetahui hukum dalilnya",
+                disc: "Ittiba' adalah mengikuti perkataan ulama dan engkau mengetahui alasan/dalil dari pendapat tersebut.[cite: 1]"
+            },
+            {
+                q: "Menurut klasifikasi ushul fikih, menerima pendapat ulama lain tanpa mengetahui alasannya sama sekali dikenal dengan istilah...",
+                img: null, imgDesc: null,
+                opts: ["Taklid yang mubah bagi kalangan awam", "Ijtihad tingkat tinggi para ulama fikih", "Ittiba' yang diwajibkan bagi kalangan alim", "Kesesatan yang selalu dihukum sangat dosa"],
+                ans: "Taklid yang mubah bagi kalangan awam",
+                disc: "Taklid adalah menerima perkataan orang lain yang tidak ada alasannya (bagi awam yang belum mampu kaji dalil).[cite: 1]"
+            },
+            {
+                q: "Imam mazhab yang sangat berhati-hati memberikan fatwa dan menyusun kitab hadis legendaris berjudul Al-Muwatta adalah...",
+                img: null, imgDesc: null,
+                opts: ["Imam Maliki penulis kitab Al-Muwatta", "Imam Hanafi yang sangat ahli rasional", "Imam Syafi'i pembela murni sunah nabi", "Imam Hambali penghafal sejuta kitab hadis"],
+                ans: "Imam Maliki penulis kitab Al-Muwatta",
+                disc: "Imam Malik bin Anas adalah penulis kitab Al-Muwatta, kumpulan hadis sahih dan amalan penduduk Madinah.[cite: 1]"
+            },
+            {
+                q: "Ulama mujtahid besar yang mendapatkan julukan Nasiru Sunnah karena kegigihannya dalam membela sunah Nabi adalah...",
+                img: null, imgDesc: null,
+                opts: ["Imam Syafi'i yang luar biasa cerdas", "Imam Maliki guru dari berbagai ulama", "Imam Hanafi ahli logika ushul fikih", "Imam Hambali ahli mengumpulkan riwayat hadis"],
+                ans: "Imam Syafi'i yang luar biasa cerdas",
+                disc: "Imam Syafi'i digelari Nasiru Sunnah karena pembelaannya yang luar biasa besar terhadap sunah Nabi saw.[cite: 1]"
+            },
+
+            // Bab 10: Peradaban
+            {
+                q: "Daulah Syafawi di wilayah Persia membedakan diri dari Daulah Turki Usmani dan Mughal karena menjadikan mazhab negara beraliran...",
+                img: null, imgDesc: null,
+                opts: ["Aliran Syi'ah sebagai mazhab utama negara", "Aliran Sunni murni pada seluruh penjuru", "Aliran Muktazilah sebagai landasan rasionalitas", "Aliran Khawarij penentang berbagai ajaran resmi"],
+                ans: "Aliran Syi'ah sebagai mazhab utama negara",
+                disc: "Daulah Syafawi menganut ajaran Syi'ah sebagai asas politik, yang kemudian melahirkan negara Iran modern.[cite: 1]"
+            },
+            {
+                q: "Di benua Asia, Islam menyebar dengan pesat hingga melahirkan tiga kerajaan besar bersejarah pada masanya, yaitu...",
+                img: null, imgDesc: null,
+                opts: ["Turki Usmani, Kerajaan Mughal, dan Syafawi", "Kerajaan Samudra Pasai, Demak, dan Mataram", "Bani Umayyah, Bani Abbasiyah, Bani Fatimiyah", "Kerajaan Ottoman, Kerajaan Romawi, dan Yunani"],
+                ans: "Turki Usmani, Kerajaan Mughal, dan Syafawi",
+                disc: "Tiga kerajaan besar Islam di Asia adalah Turki Usmani (Turki), Mughal (India), dan Syafawi (Persia).[cite: 1]"
+            },
+            {
+                q: "Salah satu sikap positif yang harus kita teladani dari para tokoh pengembang peradaban Islam di benua Asia adalah...",
+                img: null, imgDesc: null,
+                opts: ["Sikap gigih berjuang dan menghargai perbedaan", "Sikap selalu berserah diri tanpa ada usaha", "Sikap memaksakan kehendak ke bangsa jajahan", "Sikap menutup diri dari ilmu teknologi modern"],
+                ans: "Sikap gigih berjuang dan menghargai perbedaan",
+                disc: "Kita harus bersikap gigih berjuang seperti para tokoh peradaban Islam dan senantiasa menghargai perbedaan.[cite: 1]"
+            },
+            {
+                q: "Dalam catatan sejarah, imperium Islam yang dipimpin oleh Raja Akbar Azam, Jahangir, dan Aurangzeb berada di kekuasaan Daulah...",
+                img: null, imgDesc: null,
+                opts: ["Mughal yang berada di wilayah India", "Syafawi yang berpusat di negara Iran", "Turki Usmani yang menguasai dataran Eropa", "Mamluk yang memerintah wilayah negara Mesir"],
+                ans: "Mughal yang berada di wilayah India",
+                disc: "Akbar, Jahangir, dan Alamgir (Aurangzeb) adalah penguasa terkemuka dari Daulah Mughal di India.[cite: 1]"
+            },
+            {
+                q: "Mencurahkan segenap tenaga dan juga pikiran secara bersungguh-sungguh guna menetapkan hukum yang belum jelas di nas disebut...",
+                img: null, imgDesc: null,
+                opts: ["Ijtihad bagi ulama yang telah memenuhi syarat", "Taklid bagi umat awam yang ingin kemudahan", "Talfiq mencampur berbagai aturan hukum fikih", "Ittiba' mengikuti pendapat tanpa perlu berpikir"],
+                ans: "Ijtihad bagi ulama yang telah memenuhi syarat",
+                disc: "Ijtihad adalah mencurahkan pikiran bersungguh-sungguh menetapkan hukum yang belum tertulis eksplisit di Al-Qur'an/Sunah.[cite: 1]"
+            }
+        ];
+
+        /* =========================================
+           STATE & VARIABEL
+           ========================================= */
+        let pertanyaanAcak = [];
+        let indexSoalSaatIni = 0;
+        let skorBenar = 0;
+        let statusJawab = []; // Flagging system
+        
+        let userNama = "";
+        let userKelas = "";
+
+        /* =========================================
+           SISTEM FUNGSI & LOGIKA
+           ========================================= */
+
+        // 1. Fungsi Acak (Fisher-Yates)
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        // 2. Load Riwayat di Halaman Login
+        function loadRiwayat() {
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = "";
+            
+            // Filter hanya mapel PAI untuk kuis ini agar tidak bentrok
+            const dataPai = dataRekap.filter(d => d.mapel === 'PENDIDIKAN AGAMA ISLAM');
+
+            if (dataPai.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat.</td></tr>';
+                return;
+            }
+
+            dataPai.forEach(data => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${data.nama}</td>
+                    <td>${data.kelas}</td>
+                    <td><strong>${data.nilai}</strong></td>
+                    <td>${data.waktu}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 3. Mulai Kuis (Reset Menyeluruh, Flagging, dll)
+        function mulaiKuis() {
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+
+            if(!nama || !kelas) {
+                alert("Harap isi Nama dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            userNama = nama;
+            userKelas = kelas;
+
+            // Reset Variabel Secara Menyeluruh (Limiter & Reset)
+            skorBenar = 0;
+            indexSoalSaatIni = 0;
+            
+            // Acak Soal 
+            pertanyaanAcak = shuffleArray([...dbSoal]);
+            
+            // Reset Flagging System
+            statusJawab = new Array(pertanyaanAcak.length).fill(false);
+
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+
+            renderSoal();
+        }
+
+        // 4. Render Soal ke Layar
+        function renderSoal() {
+            const soalData = pertanyaanAcak[indexSoalSaatIni];
+            
+            // Update Header & Skor Live (Sistem Persentase)
+            document.getElementById('current-q-num').innerText = indexSoalSaatIni + 1;
+            document.getElementById('total-q-num').innerText = pertanyaanAcak.length;
+            updateLiveScore();
+
+            // Set Text
+            document.getElementById('question-text').innerText = soalData.q;
+
+            // Set Image (Jika ada)
+            const imgContainer = document.getElementById('img-container');
+            if (soalData.img) {
+                document.getElementById('q-image').src = soalData.img;
+                document.getElementById('q-image-desc').innerText = soalData.imgDesc;
+                imgContainer.style.display = 'block';
+            } else {
+                imgContainer.style.display = 'none';
+            }
+
+            // Render Options (Acak posisi opsi setiap kali render)
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = "";
+            let opsiAcak = shuffleArray([...soalData.opts]);
+
+            opsiAcak.forEach(opsi => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opsi;
+                
+                // Cek Flag (Jika sudah dijawab sebelumnya, disable dan beri warna)
+                if(statusJawab[indexSoalSaatIni]) {
+                    btn.disabled = true;
+                    if(opsi === soalData.ans) {
+                        btn.classList.add('correct');
+                    } else if (btn.innerText === statusJawab[indexSoalSaatIni].userPick && btn.innerText !== soalData.ans) {
+                        btn.classList.add('wrong');
+                    }
+                } else {
+                    btn.onclick = () => cekJawaban(btn, opsi, soalData.ans, soalData.disc);
+                }
+
+                optionsGrid.appendChild(btn);
+            });
+
+            // Handle Pembahasan Box
+            const discBox = document.getElementById('discussion-box');
+            if(statusJawab[indexSoalSaatIni]) {
+                document.getElementById('discussion-text').innerHTML = soalData.disc;
+                discBox.style.display = 'block';
+            } else {
+                discBox.style.display = 'none';
+            }
+
+            // Handle Nav Buttons
+            document.getElementById('btn-prev').style.visibility = (indexSoalSaatIni === 0) ? 'hidden' : 'visible';
+            document.getElementById('btn-next').innerText = (indexSoalSaatIni === pertanyaanAcak.length - 1) ? 'Selesai' : 'Selanjutnya';
+        }
+
+        // 5. Cek Jawaban
+        function cekJawaban(btn, jawabanUser, jawabanBenar, pembahasan) {
+            // Sistem Flagging agar tidak bisa jawab berkali-kali
+            if(statusJawab[indexSoalSaatIni]) return;
+
+            statusJawab[indexSoalSaatIni] = { userPick: jawabanUser };
+
+            const semuaOpsi = document.querySelectorAll('.option-btn');
+            semuaOpsi.forEach(b => {
+                b.disabled = true; // Kunci semua tombol
+                if(b.innerText === jawabanBenar) {
+                    b.classList.add('correct');
+                }
+            });
+
+            if(jawabanUser === jawabanBenar) {
+                skorBenar++;
+            } else {
+                btn.classList.add('wrong');
+            }
+
+            // Tampilkan Pembahasan
+            document.getElementById('discussion-text').innerHTML = pembahasan;
+            document.getElementById('discussion-box').style.display = 'block';
+
+            updateLiveScore();
+        }
+
+        // Perhitungan Berbasis Persentase & Fungsi Pembatas (Limiter)
+        function hitungSkor() {
+            let persen = (skorBenar / pertanyaanAcak.length) * 100;
+            let finalScore = Math.round(persen);
+            // Limiter agar tidak > 100
+            if(finalScore > 100) finalScore = 100; 
+            return finalScore;
+        }
+
+        function updateLiveScore() {
+            document.getElementById('live-score').innerText = hitungSkor();
+        }
+
+        // 6. Navigasi Soal
+        function soalSelanjutnya() {
+            // Wajib jawab dulu sebelum lanjut
+            if(!statusJawab[indexSoalSaatIni]) {
+                alert("Silakan pilih jawaban terlebih dahulu sebelum melanjutkan!");
+                return;
+            }
+
+            if(indexSoalSaatIni < pertanyaanAcak.length - 1) {
+                indexSoalSaatIni++;
+                renderSoal();
+            } else {
+                selesaiKuis();
+            }
+        }
+
+        function soalSebelumnya() {
+            if(indexSoalSaatIni > 0) {
+                indexSoalSaatIni--;
+                renderSoal();
+            }
+        }
+
+        // 7. Selesai dan Simpan Data
+        function selesaiKuis() {
+            let nilaiAkhir = hitungSkor();
+            
+            // Simpan ke localStorage agar file rekap.html bisa membaca
+            let dataLama = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            
+            let dataBaru = {
+                nama: userNama,
+                kelas: userKelas,
+                mapel: 'PENDIDIKAN AGAMA ISLAM',
+                nilai: nilaiAkhir,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            dataLama.push(dataBaru);
+            localStorage.setItem('dataKuis', JSON.stringify(dataLama));
+
+            // Tampilkan Layar Hasil
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+
+            document.getElementById('res-nama').innerText = userNama;
+            document.getElementById('res-score').innerText = nilaiAkhir;
+        }
+
+        // 8. Kembali ke Awal
+        function kembaliKeAwal() {
+            document.getElementById('result-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+            
+            // Reset input
+            document.getElementById('input-nama').value = '';
+            document.getElementById('input-kelas').value = '';
+            
+            loadRiwayat(); // Refresh history
+        }
+
+        // Init saat halaman dimuat
+        window.onload = () => {
+            loadRiwayat();
+        };
+
+    </script>
+</body>
+</html>

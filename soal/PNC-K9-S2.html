@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif - PNC-K9-S2</title>
+    <style>
+        /* CSS Variables untuk Tema Warna-Warni */
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --dark: #333;
+            --light: #fff;
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none; /* Anti Copy Paste */
+        }
+
+        /* Header & Footer */
+        header {
+            background-color: var(--dark);
+            color: var(--light);
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            background-color: var(--dark);
+            color: var(--light);
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto 80px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        /* Buttons */
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            color: var(--light);
+        }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-primary { background-color: var(--secondary); width: 100%; margin-bottom: 10px; }
+        .btn-home { background-color: var(--warning); width: 100%; margin-bottom: 20px; }
+        .btn-nav { background-color: var(--primary); }
+        .btn-nav:disabled { background-color: #ccc; cursor: not-allowed; transform: none; }
+
+        /* History Table */
+        .history-container {
+            margin-top: 30px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th { background-color: var(--secondary); color: white; }
+
+        /* Quiz Layout */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .score-badge {
+            background: var(--warning);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--dark);
+        }
+
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .option-btn {
+            background-color: #f1f1f1;
+            color: var(--dark);
+            text-align: left;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            font-weight: normal;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #e3f2fd;
+            border-color: var(--secondary);
+        }
+        .option-btn.correct {
+            background-color: var(--primary) !important;
+            color: white !important;
+            border-color: var(--primary) !important;
+        }
+        .option-btn.wrong {
+            background-color: var(--danger) !important;
+            color: white !important;
+            border-color: var(--danger) !important;
+        }
+        
+        /* Explanation Box */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--primary);
+            border-radius: 5px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        /* Screens */
+        #quiz-screen, #result-screen { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>Kode Soal: PNC-K9-S2</header>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen" class="container">
+        <h2 style="text-align: center; color: var(--secondary);">Selamat Datang di Kuis Interaktif</h2>
+        
+        <div class="form-group">
+            <label for="nama">Nama Lengkap:</label>
+            <input type="text" id="nama" placeholder="Masukkan nama lengkap Anda..." autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="kelas">Kelas:</label>
+            <input type="text" id="kelas" placeholder="Masukkan kelas Anda (contoh: 9A)..." autocomplete="off">
+        </div>
+        
+        <button class="btn-primary" onclick="startQuiz()">Mulai Kuis</button>
+        <button class="btn-home" onclick="window.location.href='../index.html'">Kembali ke Home</button>
+        
+        <div class="history-container">
+            <h3 style="margin-top:0;">Riwayat Skor (PNC-K9-S2)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Kelas</th>
+                        <th>Nilai</th>
+                        <th>Waktu</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <!-- History will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. QUIZ SCREEN -->
+    <div id="quiz-screen" class="container">
+        <div class="quiz-header">
+            <span id="question-counter" style="font-weight: bold; color: var(--secondary);">Soal 1 / 25</span>
+            <span class="score-badge">Skor: <span id="live-score">0</span></span>
+        </div>
+        
+        <img id="q-image" class="question-image" src="" alt="Gambar Soal">
+        <div id="q-text" class="question-text">Teks Soal</div>
+        
+        <div id="options-container" class="options-grid">
+            <!-- Options injected by JS -->
+        </div>
+
+        <div id="explanation" class="explanation-box"></div>
+
+        <div class="quiz-nav">
+            <button id="btn-prev" class="btn-nav" onclick="prevQuestion()">&#8592; Sebelumnya</button>
+            <button id="btn-next" class="btn-nav" onclick="nextQuestion()">Selanjutnya &#8594;</button>
+        </div>
+    </div>
+
+    <!-- 3. RESULT SCREEN -->
+    <div id="result-screen" class="container" style="text-align: center;">
+        <h1 style="color: var(--secondary);">Kuis Selesai!</h1>
+        <p style="font-size: 1.2em;">Nama: <span id="res-nama" style="font-weight:bold;"></span> | Kelas: <span id="res-kelas" style="font-weight:bold;"></span></p>
+        <h2 style="font-size: 3em; margin: 20px 0; color: var(--primary);"><span id="final-score">0</span> / 100</h2>
+        <p style="margin-bottom: 30px;">Data Anda telah tersimpan ke dalam sistem rekap.</p>
+        <button class="btn-primary" onclick="location.reload()">Kerjakan Ulang</button>
+        <button class="btn-home" onclick="window.location.href='../index.html'" style="margin-top: 10px;">Kembali ke Home</button>
+    </div>
+
+    <footer>
+        Oleh: Dwi Endrasto | dibuat ❤️ dengan untuk generasi cerdas bangsa.
+    </footer>
+
+    <script>
+        // ==========================================
+        // KEAMANAN HALAMAN & ANTI COPY-PASTE
+        // ==========================================
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('copy', event => event.preventDefault());
+        document.addEventListener('cut', event => event.preventDefault());
+        document.addEventListener('paste', event => event.preventDefault());
+        document.addEventListener('selectstart', event => event.preventDefault());
+
+        // ==========================================
+        // DATA SOAL KUIS (Berdasarkan Materi Bab 4 & 5)
+        // ==========================================
+        const KODE_SOAL = "PNC-K9-S2";
+        const MAPEL = "PANCASILA";
+        
+        const masterQuestions = [
+            // Bab 4: Tradisi, Kearifan Lokal, Budaya
+            {
+                text: "Menurut Robert Sibarani, tradisi memiliki karakteristik penting yang berfungsi untuk menciptakan dan mengukuhkan apa di masyarakat?",
+                options: [
+                    { text: "Identitas kelompok atau komunitas tertentu", isCorrect: true },
+                    { text: "Kekuatan politik dalam suatu wilayah luas", isCorrect: false },
+                    { text: "Sistem pemerintahan daerah yang independen", isCorrect: false },
+                    { text: "Hubungan diplomasi dengan bangsa asing", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Tradisi merupakan sesuatu yang menciptakan dan mengukuhkan identitas kelompok atau komunitas tertentu[cite: 1]."
+            },
+            {
+                text: "Pasal 32 UUD NRI Tahun 1945 mengamanatkan bahwa negara memajukan apa di tengah peradaban dunia saat ini?",
+                options: [
+                    { text: "Kebudayaan nasional Indonesia di tengah peradaban", isCorrect: true },
+                    { text: "Perekonomian nasional secara merata dan menyeluruh", isCorrect: false },
+                    { text: "Kekuatan pertahanan dan militer yang tak tertandingi", isCorrect: false },
+                    { text: "Sistem pendidikan yang bertaraf internasional global", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Negara memajukan kebudayaan nasional Indonesia di tengah peradaban dunia dengan menjamin kebebasan masyarakat dalam memelihara nilai budayanya[cite: 1]."
+            },
+            {
+                text: "Dalam masyarakat Jawa terdapat filosofi 'Ajining diri saka lathi, ajining raga saka busana'. Nilai utama apa yang diajarkan oleh filosofi tersebut?",
+                options: [
+                    { text: "Menjaga tata krama dalam perkataan dan berbusana", isCorrect: true },
+                    { text: "Berpakaian mewah untuk menaikkan derajat sosial", isCorrect: false },
+                    { text: "Berbicara lantang agar pendapat selalu didengarkan", isCorrect: false },
+                    { text: "Menghindari pergaulan agar tidak terpengaruh buruk", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Seseorang dihargai berdasarkan perkataannya dan dihormati dilihat dari pakaian (kesopanan) yang dikenakan[cite: 1]."
+            },
+            {
+                text: "Filosofi Tri Hita Karana di Bali mengajarkan tiga penyebab kesejahteraan. Komponen manakah yang TIDAK termasuk di dalamnya?",
+                options: [
+                    { text: "Hubungan manusia dengan teknologi kekinian", isCorrect: true },
+                    { text: "Hubungan manusia dengan Tuhan Yang Maha Esa", isCorrect: false },
+                    { text: "Hubungan manusia dengan sesama umat manusia", isCorrect: false },
+                    { text: "Hubungan manusia dengan alam dan lingkungannya", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Tri Hita Karana bersumber pada hubungan manusia dengan Tuhan, sesama, dan alam[cite: 1]."
+            },
+            {
+                text: "Masyarakat Sunda memiliki filosofi 'cageur, bageur, bener, singer, pinter'. Makna dari kata 'singer' adalah...",
+                options: [
+                    { text: "Mawas diri, teliti, dan memprioritaskan orang lain", isCorrect: true },
+                    { text: "Sehat secara jasmani, rohani, pikiran, dan mental", isCorrect: false },
+                    { text: "Cerdas, mampu beradaptasi, serta bijaksana", isCorrect: false },
+                    { text: "Melakukan pekerjaan sesuai amanat dan ajaran", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Singer diartikan sebagai mawas diri, teliti, memprioritaskan orang lain, dan menerima kritik dengan baik[cite: 1]."
+            },
+            {
+                image: "gambar/tungku-fakfak.jpg", // Jalur input gambar 1 (Bisa diedit offline)
+                alt: "Ilustrasi Satu Tungku Tiga Batu",
+                text: "Berdasarkan gambar filosofi masyarakat Fakfak di Papua Barat di atas, 'Satu Tungku Tiga Batu' melambangkan kerukunan antara...",
+                options: [
+                    { text: "Adat, pemerintah, dan tiga agama besar di daerah itu", isCorrect: true },
+                    { text: "Pemerintah pusat, pemerintah daerah, dan rakyat", isCorrect: false },
+                    { text: "Suku asli, warga pendatang, dan aparat keamanan", isCorrect: false },
+                    { text: "Pendidikan, kesehatan, serta kesejahteraan ekonomi", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Tiga batu dimaknai sebagai adat, pemerintah, dan agama (Kristen Protestan, Katolik, Islam) sebagai rujukan kerukunan[cite: 1]."
+            },
+            {
+                image: "gambar/kampung-baduy.jpg", // Jalur input gambar 2 (Bisa diedit offline)
+                alt: "Gambar Alam Masyarakat Baduy",
+                text: "Perhatikan gambar kehidupan Suku Baduy. Mereka memiliki pedoman 'gunung teu meunang dilebur, lebak teu meunang dirusak' yang bermakna...",
+                options: [
+                    { text: "Gunung tidak boleh dihancurkan, tanah jangan dirusak", isCorrect: true },
+                    { text: "Aturan adat tidak boleh diubah pada masa kapanpun", isCorrect: false },
+                    { text: "Memetik hasil bumi harus selalu meminta izin dahulu", isCorrect: false },
+                    { text: "Panjang tidak boleh dipotong, pendek jangan disambung", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Filosofi tersebut mengajarkan untuk tidak merusak alam, gunung jangan dihancurkan, tanah datar jangan dirusak[cite: 1]."
+            },
+            {
+                text: "Filosofi 'Alam Takambang Jadi Guru' dari Minangkabau memotivasi masyarakatnya untuk selalu...",
+                options: [
+                    { text: "Menjadikan lingkungan sebagai sumber belajar tiada batas", isCorrect: true },
+                    { text: "Menguasai alam untuk kepentingan kelompoknya saja", isCorrect: false },
+                    { text: "Berpindah-pindah tempat untuk mencari lahan subur", isCorrect: false },
+                    { text: "Membiarkan alam tumbuh tanpa campur tangan orang", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Filosofi ini berarti alam tidak sekadar tempat hidup, tapi sumber belajar tak terbatas bagi yang mau membaca dan belajar[cite: 1]."
+            },
+            {
+                text: "Undang-Undang Republik Indonesia Nomor 5 Tahun 2017 secara khusus mengatur tentang apa?",
+                options: [
+                    { text: "Pemajuan Kebudayaan dan ketahanan budaya Indonesia", isCorrect: true },
+                    { text: "Pendaftaran Cagar Budaya serta pelestarian sejarah", isCorrect: false },
+                    { text: "Sistem Pendidikan Nasional di era peradaban global", isCorrect: false },
+                    { text: "Pengelolaan Lingkungan Hidup secara berkelanjutan", isCorrect: false }
+                ],
+                explanation: "Pembahasan: UU Nomor 5 Tahun 2017 adalah tentang Pemajuan Kebudayaan[cite: 1]."
+            },
+            {
+                text: "Menurut PP Nomor 1 Tahun 2022, warisan budaya yang bersifat kebendaan yang perlu dilestarikan keberadaannya disebut dengan...",
+                options: [
+                    { text: "Cagar budaya nasional yang ditetapkan pemerintah", isCorrect: true },
+                    { text: "Tradisi lisan yang diwariskan secara turun temurun", isCorrect: false },
+                    { text: "Objek pemajuan kebudayaan yang ada di masyarakat", isCorrect: false },
+                    { text: "Kearifan lokal daerah yang telah lama dipraktikkan", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Cagar budaya adalah warisan budaya bersifat kebendaan yang perlu dilestarikan keberadaannya[cite: 1]."
+            },
+            {
+                text: "Salah satu objek pemajuan kebudayaan adalah tradisi lisan. Contoh nyata dari pelestarian tradisi lisan adalah...",
+                options: [
+                    { text: "Mendongeng untuk menanamkan nilai-nilai kejujuran", isCorrect: true },
+                    { text: "Membuat aplikasi permainan berbasis android terbaru", isCorrect: false },
+                    { text: "Membangun museum khusus untuk peninggalan purba", isCorrect: false },
+                    { text: "Menciptakan resep masakan modern dari bahan lokal", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Dongeng termasuk tradisi lisan yang efektif untuk merawat peradaban dan nilai kebaikan[cite: 1]."
+            },
+            
+            // Bab 5: Menjaga Keutuhan Wilayah NKRI
+            {
+                image: "gambar/grafik-demografi.jpg", // Jalur input gambar 3 (Bisa diedit offline)
+                alt: "Grafik Sensus Penduduk 2020",
+                text: "Berdasarkan infografik Sensus 2020, Indonesia mengalami 'bonus demografi'. Kondisi ini terjadi ketika...",
+                options: [
+                    { text: "Penduduk usia produktif lebih besar dari nonproduktif", isCorrect: true },
+                    { text: "Penduduk usia lanjut mendominasi piramida penduduk", isCorrect: false },
+                    { text: "Angka kelahiran menurun drastis dalam waktu singkat", isCorrect: false },
+                    { text: "Perpindahan penduduk dari desa ke kota sangat masif", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Bonus demografi terjadi ketika penduduk produktif (usia kerja) lebih banyak dibandingkan penduduk nonproduktif[cite: 1]."
+            },
+            {
+                text: "Pasal 33 UUD NRI Tahun 1945 memberikan amanat bahwa bumi, air, dan kekayaan alam yang terkandung di dalamnya digunakan untuk...",
+                options: [
+                    { text: "Sebesar-besar kemakmuran seluruh rakyat Indonesia", isCorrect: true },
+                    { text: "Peningkatan devisa negara melalui ekspor besar besaran", isCorrect: false },
+                    { text: "Kepentingan kelompok masyarakat yang memiliki modal", isCorrect: false },
+                    { text: "Pembangunan infrastruktur di ibu kota negara saja", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Sesuai amanat Pasal 33 UUD 1945, kekayaan alam dikuasai negara untuk sebesar-besar kemakmuran rakyat[cite: 1]."
+            },
+            {
+                text: "Sustainable Development Goals (SDGs) yang disepakati secara global memiliki berapa tujuan utama yang harus dicapai pada 2030?",
+                options: [
+                    { text: "Terdapat 17 tujuan pembangunan berkelanjutan (TPB)", isCorrect: true },
+                    { text: "Terdapat 15 tujuan pembangunan berkelanjutan (TPB)", isCorrect: false },
+                    { text: "Terdapat 20 tujuan pembangunan berkelanjutan (TPB)", isCorrect: false },
+                    { text: "Terdapat 10 tujuan pembangunan berkelanjutan (TPB)", isCorrect: false }
+                ],
+                explanation: "Pembahasan: SDGs atau TPB memiliki 17 tujuan yang ditetapkan demi kebaikan umat manusia dan kelestarian planet[cite: 1]."
+            },
+            {
+                text: "Dalam menjalin hubungan persahabatan dengan negara lain, Indonesia menerapkan prinsip politik luar negeri yang bersifat...",
+                options: [
+                    { text: "Bebas aktif demi mewujudkan perdamaian global nyata", isCorrect: true },
+                    { text: "Blok timur untuk melawan hegemoni bangsa bangsa barat", isCorrect: false },
+                    { text: "Isolasi diri demi menjaga kemurnian budaya nusantara", isCorrect: false },
+                    { text: "Mencampuri urusan dalam negeri bangsa bangsa tetangga", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Indonesia membangun hubungan baik dengan prinsip bebas aktif dan ikut menciptakan ketertiban dunia[cite: 1]."
+            },
+            {
+                text: "Presiden Sukarno berpendapat bahwa rasa kebangsaan dan persatuan dapat dibangun secara efektif melalui semangat...",
+                options: [
+                    { text: "Gotong royong dan perjuangan mencapai tujuan bersama", isCorrect: true },
+                    { text: "Persaingan bebas di segala sektor ekonomi kerakyatan", isCorrect: false },
+                    { text: "Keseragaman suku bangsa dan bahasa daerah indonesia", isCorrect: false },
+                    { text: "Pembangunan terpusat yang dikendalikan secara mutlak", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Sukarno memandang melalui gotong royong dan perjuangan bersama, setiap upaya dan kebangsaan dapat diwujudkan[cite: 1]."
+            },
+            {
+                image: "gambar/peta-indonesia.jpg", // Jalur input gambar 4 (Bisa diedit offline)
+                alt: "Peta Wilayah Indonesia",
+                text: "Memperhatikan peta persebaran, salah satu tantangan besar demografis Indonesia berdasarkan Sensus Penduduk 2020 adalah...",
+                options: [
+                    { text: "Penduduk sangat terkonsentrasi hanya di Pulau Jawa", isCorrect: true },
+                    { text: "Persebaran penduduk di Papua lebih padat dari Jawa", isCorrect: false },
+                    { text: "Semua pulau memiliki tingkat kepadatan yang merata", isCorrect: false },
+                    { text: "Penduduk Sumatra lebih sedikit dibanding Kalimantan", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Meskipun luasnya hanya sekitar 7%, Pulau Jawa dihuni oleh 56,10% penduduk, menunjukkan persebaran belum merata[cite: 1]."
+            },
+            {
+                text: "Sistem pertahanan di Indonesia yang melibatkan seluruh warga negara, wilayah, dan sumber daya nasional disebut dengan sistem...",
+                options: [
+                    { text: "Pertahanan dan keamanan rakyat semesta (Sishankamrata)", isCorrect: true },
+                    { text: "Keamanan lingkungan terpadu yang dipimpin aparat sipil", isCorrect: false },
+                    { text: "Pertahanan militer tertutup dengan kendali pemerintah", isCorrect: false },
+                    { text: "Wajib militer bagi seluruh pemuda usia sangat produktif", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Sishankamrata diselenggarakan secara total, terpadu untuk menegakkan kedaulatan dan keutuhan wilayah[cite: 1]."
+            },
+            {
+                text: "Sebagai pelajar tingkat SMP, bentuk partisipasi aktif yang paling tepat dalam menjaga keutuhan NKRI di lingkungan sekolah adalah...",
+                options: [
+                    { text: "Belajar dengan tekun dan memperluas pertemanan sehat", isCorrect: true },
+                    { text: "Bergabung dengan kelompok separatis anti pemerintahan", isCorrect: false },
+                    { text: "Menolak mempelajari bahasa daerah dari wilayah lainnya", isCorrect: false },
+                    { text: "Membatasi diri hanya bergaul dengan teman seagama saja", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Belajar tekun, aktif berorganisasi, dan memperluas pertemanan lintas suku/agama adalah wujud peran aktif pelajar[cite: 1]."
+            },
+            {
+                image: "gambar/sampah-laut.jpg", // Jalur input gambar 5 (Bisa diedit offline)
+                alt: "Ilustrasi Sampah di Laut",
+                text: "Gambar tersebut menunjukkan ancaman kerusakan lingkungan pesisir. Tindakan nyata pelajar untuk menguranginya adalah dengan pola 3R, yaitu...",
+                options: [
+                    { text: "Reduce, Reuse, Recycle dalam mengelola sampah harian", isCorrect: true },
+                    { text: "Remove, Rebuild, Restore ekosistem yang telah hancur", isCorrect: false },
+                    { text: "Reject, Refund, Replace produk yang merusak alam laut", isCorrect: false },
+                    { text: "Record, Report, Resolve masalah kepada pihak berwajib", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Penerapan 3R (Reduce, Reuse, Recycle) sangat dianjurkan untuk menanggulangi timbulan sampah plastik rumah tangga[cite: 1]."
+            },
+            {
+                text: "Konflik Laut Cina Selatan sering menyinggung Zona Ekonomi Eksklusif (ZEE) Indonesia, khususnya di wilayah perbatasan kepulauan...",
+                options: [
+                    { text: "Kepulauan Natuna yang berada di ujung utara nusantara", isCorrect: true },
+                    { text: "Kepulauan Mentawai yang kaya akan ombak selancar dunia", isCorrect: false },
+                    { text: "Kepulauan Banda yang bersejarah karena rempah rempah", isCorrect: false },
+                    { text: "Kepulauan Seribu yang menjadi destinasi wisata ibukota", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Klaim sepihak sembilan garis putus-putus bersinggungan dengan ZEE Indonesia di Laut Natuna Utara[cite: 1]."
+            },
+            {
+                text: "Dalam menghadapi era digital dan internet, sikap warga negara yang paling tepat untuk menjaga keutuhan NKRI adalah...",
+                options: [
+                    { text: "Memiliki literasi digital untuk memfilter informasi hoaks", isCorrect: true },
+                    { text: "Membagikan semua berita yang diterima tanpa membaca", isCorrect: false },
+                    { text: "Menghindari penggunaan internet secara total selamanya", isCorrect: false },
+                    { text: "Membuat akun palsu untuk menyerang pendapat orang", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Kemampuan memilih dan memilah informasi membutuhkan literasi digital agar terhindar dari penyebaran hoaks[cite: 1]."
+            },
+            {
+                text: "Untuk membangun Indonesia yang damai dan toleran, langkah awal yang sangat penting dilakukan dalam lingkungan masyarakat adalah...",
+                options: [
+                    { text: "Saling mengenali sesama warga meskipun ada perbedaan", isCorrect: true },
+                    { text: "Membangun tembok pembatas antara rumah yang berbeda", isCorrect: false },
+                    { text: "Menyeragamkan seluruh tradisi daerah menjadi satu budaya", isCorrect: false },
+                    { text: "Memaksakan satu pendapat kepada seluruh kelompok minoritas", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Langkah awal menjaga persatuan adalah saling mengenali, sehingga mudah bersikap toleran dan memahami perbedaan[cite: 1]."
+            },
+            {
+                text: "Tokoh bangsa Mohammad Hatta pada masa mudanya memupuk kemampuan organisasinya saat berada di Belanda melalui organisasi...",
+                options: [
+                    { text: "Perhimpunan Indonesia atau nama lainnya Indische Vereeniging", isCorrect: true },
+                    { text: "Algemeene Studieclub yang didirikan oleh Presiden Sukarno", isCorrect: false },
+                    { text: "Partai Nasional Indonesia yang berjuang mencapai kemerdekaan", isCorrect: false },
+                    { text: "Budi Utomo yang merupakan pelopor kebangkitan nusantara", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Mohammad Hatta aktif berorganisasi di Perhimpunan Indonesia (Indische Vereeniging) di Belanda[cite: 1]."
+            },
+            {
+                text: "Salah satu upaya nyata masyarakat adat dalam melestarikan lingkungan global dicontohkan oleh suku Kajang melalui komitmennya...",
+                options: [
+                    { text: "Menjaga ekosistem hutan agar tetap lestari dan terjaga", isCorrect: true },
+                    { text: "Mengisolasi diri dari perkembangan teknologi masa kini", isCorrect: false },
+                    { text: "Menambang emas secara tradisional untuk devisa negara", isCorrect: false },
+                    { text: "Membuka lahan baru secara besar-besaran untuk bertani", isCorrect: false }
+                ],
+                explanation: "Pembahasan: Masyarakat Suku Kajang sangat ketat menjaga ekosistem hutan tetap lestari yang berdampak baik bagi dunia[cite: 1]."
+            }
+        ];
+
+        // ==========================================
+        // VARIABEL STATE (Limiter, Flagging, Reset)
+        // ==========================================
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let scoreCounter = 0;      // Real score 
+        let userAnswers = [];      // Flagging: index -> choice
+        
+        // Data Pengguna
+        let userInfo = { nama: "", kelas: "" };
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        // Acak array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // ==========================================
+        // INISIALISASI DAN LOGIN
+        // ==========================================
+        window.onload = () => {
+            loadHistory();
+        };
+
+        function startQuiz() {
+            const nama = document.getElementById('nama').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+            
+            if(!nama || !kelas) {
+                alert("Harap masukkan Nama dan Kelas!");
+                return;
+            }
+
+            userInfo.nama = nama;
+            userInfo.kelas = kelas;
+
+            // 3. Reset Variabel Secara Menyeluruh
+            scoreCounter = 0;
+            currentQuestionIndex = 0;
+            userAnswers = new Array(masterQuestions.length).fill(null);
+            
+            // Persiapkan soal (Acak urutan)
+            questions = JSON.parse(JSON.stringify(masterQuestions)); // Deep copy
+            shuffleArray(questions);
+            
+            // Acak opsi di dalam setiap soal
+            questions.forEach(q => {
+                shuffleArray(q.options);
+            });
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            showQuestion();
+            updateLiveScore();
+        }
+
+        // ==========================================
+        // LOGIKA KUIS
+        // ==========================================
+        function showQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            document.getElementById('question-counter').innerText = `Soal ${currentQuestionIndex + 1} / ${questions.length}`;
+            
+            // Gambar (jika ada)
+            const imgEl = document.getElementById('q-image');
+            if (q.image) {
+                imgEl.src = q.image;
+                imgEl.alt = q.alt || "Gambar Soal";
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+            }
+
+            document.getElementById('q-text').innerText = q.text;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            const hasAnswered = userAnswers[currentQuestionIndex] !== null;
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = String.fromCharCode(65 + index) + ". " + opt.text;
+                
+                // Jika sudah dijawab sebelumnya, terapkan warna
+                if (hasAnswered) {
+                    btn.disabled = true;
+                    const isSelected = userAnswers[currentQuestionIndex] === index;
+                    if (opt.isCorrect) btn.classList.add('correct');
+                    if (isSelected && !opt.isCorrect) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectOption(index, opt.isCorrect);
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            // Tampilkan penjelasan jika sudah dijawab
+            const explanationBox = document.getElementById('explanation');
+            if (hasAnswered) {
+                explanationBox.innerHTML = q.explanation;
+                explanationBox.style.display = 'block';
+            } else {
+                explanationBox.style.display = 'none';
+            }
+
+            // Atur tombol navigasi
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+            
+            const btnNext = document.getElementById('btn-next');
+            if (currentQuestionIndex === questions.length - 1) {
+                btnNext.innerText = "Selesai Kuis";
+                btnNext.className = "btn-nav btn-home"; // Ganti warna sedikit
+            } else {
+                btnNext.innerText = "Selanjutnya \u2192";
+                btnNext.className = "btn-nav";
+            }
+        }
+
+        function selectOption(selectedIndex, isCorrect) {
+            // 1. Sistem Flagging: Mencegah klik ganda
+            if (userAnswers[currentQuestionIndex] !== null) return; 
+
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            // 2. Fungsi Pembatas (Limiter): Mencegah skor berlebih
+            if (isCorrect) {
+                if (scoreCounter < questions.length) scoreCounter++;
+            }
+
+            updateLiveScore();
+
+            // Render ulang opsi untuk memberi warna
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            questions[currentQuestionIndex].options.forEach((opt, idx) => {
+                buttons[idx].disabled = true;
+                if (opt.isCorrect) {
+                    buttons[idx].classList.add('correct');
+                }
+                if (idx === selectedIndex && !opt.isCorrect) {
+                    buttons[idx].classList.add('wrong');
+                }
+            });
+
+            // Tampilkan pembahasan
+            const explanationBox = document.getElementById('explanation');
+            explanationBox.innerHTML = questions[currentQuestionIndex].explanation;
+            explanationBox.style.display = 'block';
+        }
+
+        // 4. Perhitungan Berbasis Persentase
+        function getPercentageScore() {
+            let percentage = (scoreCounter / questions.length) * 100;
+            // Pastikan tidak lebih dari 100
+            return Math.min(100, Math.round(percentage)); 
+        }
+
+        function updateLiveScore() {
+            document.getElementById('live-score').innerText = getPercentageScore();
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("Silakan pilih jawaban terlebih dahulu sebelum melanjutkan!");
+                return;
+            }
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // ==========================================
+        // SELESAI KUIS & SIMPAN DATA (localStorage)
+        // ==========================================
+        function finishQuiz() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            const finalScore = getPercentageScore();
+            document.getElementById('res-nama').innerText = userInfo.nama;
+            document.getElementById('res-kelas').innerText = userInfo.kelas;
+            document.getElementById('final-score').innerText = finalScore;
+
+            saveToHistory(finalScore);
+        }
+
+        function saveToHistory(nilai) {
+            // Komunikasi dengan rekap.html melalui kunci "dataKuis"
+            let dataKuis = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            
+            // Format waktu
+            const now = new Date();
+            const waktuStr = now.toLocaleDateString('id-ID') + " " + now.toLocaleTimeString('id-ID');
+
+            dataKuis.push({
+                kodeSoal: KODE_SOAL, // Identifier agar tidak nyasar
+                nama: userInfo.nama,
+                kelas: userInfo.kelas,
+                mapel: MAPEL,
+                nilai: nilai,
+                waktu: waktuStr
+            });
+
+            localStorage.setItem('dataKuis', JSON.stringify(dataKuis));
+        }
+
+        function loadHistory() {
+            const dataKuis = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+
+            // Filter HANYA riwayat untuk kode soal ini agar tidak nyasar
+            const filteredData = dataKuis.filter(data => data.kodeSoal === KODE_SOAL);
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat untuk kuis ini.</td></tr>';
+                return;
+            }
+
+            // Tampilkan dari yang terbaru
+            filteredData.slice().reverse().forEach(data => {
+                let row = `<tr>
+                    <td>${data.nama}</td>
+                    <td>${data.kelas}</td>
+                    <td><strong>${data.nilai}</strong></td>
+                    <td>${data.waktu}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+    </script>
+</body>
+</html>

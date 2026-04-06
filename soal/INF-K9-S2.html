@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Informatika</title>
+    <style>
+        /* CSS & Tampilan Umum */
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --bg-color: #f0f8ff;
+            --text-dark: #333;
+            --wrong: #f44336;
+            --correct: #4CAF50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            /* Proteksi Anti Copy-Paste CSS */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Container Utama */
+        .container {
+            flex: 1;
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border-top: 8px solid var(--primary);
+        }
+
+        /* Form Login */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        /* Tombol */
+       /* Tombol */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.3s, transform 0.1s;
+            text-decoration: none;
+            text-align: center;
+            box-sizing: border-box; /* Kunci perbaikannya ada di sini */
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn:active { transform: scale(0.98); }
+        
+        /* Pengaturan khusus untuk tombol penuh (Full Width) */
+        .btn-start, .btn-home { 
+            width: 100%; 
+            display: block; /* Memastikan elemen link (a) membentang sempurna */
+            margin: 10px 0; 
+        }
+        
+        .btn-start { background-color: var(--primary); }
+        .btn-home { background-color: #607D8B; }
+        
+        /* Pengaturan untuk navigasi kuis */
+        .btn-nav { 
+            background-color: var(--secondary); 
+            display: inline-block;
+            margin: 5px; 
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .img-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .img-desc {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        /* Opsi Jawaban */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option {
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .option:hover { background-color: #e3f2fd; border-color: var(--secondary); }
+        .option.correct { background-color: var(--correct); color: white; border-color: var(--correct); }
+        .option.wrong { background-color: var(--wrong); color: white; border-color: var(--wrong); }
+        .option.disabled { pointer-events: none; }
+
+        /* Penjelasan */
+        .explanation {
+            display: none;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-left: 6px solid var(--primary);
+            border-radius: 4px;
+            font-size: 1em;
+            line-height: 1.5;
+        }
+
+        /* Navigasi Soal */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* Riwayat Login Screen */
+        .history-section {
+            margin-top: 40px;
+            border-top: 2px solid #ddd;
+            padding-top: 20px;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f1f1f1; }
+
+        /* Footer Ramping Elegan */
+        .footer {
+            background-color: #263238;
+            color: #cfd8dc;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 600px) {
+            .options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<!-- Keamanan Halaman: Proteksi Klik Kanan dan Copy Paste -->
+<body oncontextmenu="return false;" oncopy="return false;" onpaste="return false;" oncut="return false;">
+
+    <div class="header">
+        Kode Soal: INF-K9-S2
+    </div>
+
+    <div class="container">
+        <!-- SCREEN LOGIN -->
+        <div id="login-section">
+            <h2 style="text-align: center; color: var(--secondary);">Mulai Kuis Informatika</h2>
+            <div class="form-group">
+                <label for="namaLengkap">Nama Lengkap:</label>
+                <input type="text" id="namaLengkap" placeholder="Masukkan nama lengkap Anda" required>
+            </div>
+            <div class="form-group">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelas" placeholder="Misal: 9A" required>
+            </div>
+            <button class="btn btn-start" onclick="mulaiKuis()">Mulai Kuis</button>
+            <a href="../index.html" class="btn btn-home">Kembali ke Home</a>
+
+            <div class="history-section">
+                <h3>Riwayat Pencapaian Skor (Kode: INF-K9-S2)</h3>
+                <table id="tabelRiwayat">
+                    <thead>
+                        <tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Skor</th></tr>
+                    </thead>
+                    <tbody id="isiRiwayat"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCREEN KUIS -->
+        <div id="quiz-section">
+            <div class="score-board">Skor Sementara: <span id="skor-sementara">0</span></div>
+            <div id="question-number" style="font-weight: bold; margin-bottom: 10px; color: #666;"></div>
+            
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="img-container" id="img-container" style="display: none;">
+                <img id="question-img" src="" alt="">
+                <div class="img-desc" id="question-img-desc"></div>
+            </div>
+
+            <div class="options" id="options-container"></div>
+            
+            <div class="explanation" id="explanation"></div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-nav" id="btn-prev" onclick="navigasiSoal(-1)">&#8592; Sebelumnya</button>
+                <button class="btn btn-nav" id="btn-next" onclick="navigasiSoal(1)">Selanjutnya &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </div>
+
+    <script>
+        // DATA SOAL (25 Soal, 5 Bergambar). Aturan: Jumlah kata dalam opsi harus sama (semua 2 kata).
+        const bankSoal = [
+            { id: 1, text: "Perhatikan gambar di atas! Tindakan penyebaran berita palsu di internet demi mengelabui orang lain disebut dengan istilah apa?", img: "gambar/hoax.jpg", imgDesc: "[Keterangan Gambar Offline: Gambar ilustrasi seseorang menyebarkan berita palsu/bohong melalui ponsel pintar.]", opsi: [ { t: "Berita Hoaks", c: true }, { t: "Kabar Dusta", c: false }, { t: "Berita Palsu", c: false }, { t: "Kabar Bohong", c: false } ], pen: "Pembahasan: Berita palsu yang direkayasa dan disebarkan di internet dikenal luas dengan istilah berita hoaks." },
+            { id: 2, text: "Untuk mencegah peretasan, kata sandi yang digunakan pada akun media sosial harus memenuhi standar keamanan tinggi berupa?", img: null, imgDesc: null, opsi: [ { t: "Kata Sandi", c: true }, { t: "Kode Rahasia", c: false }, { t: "Angka Unik", c: false }, { t: "Huruf Sandi", c: false } ], pen: "Pembahasan: Kata sandi yang kuat dan kompleks adalah garda terdepan untuk menjaga keamanan akun dari peretas." },
+            { id: 3, text: "Mengejek, mengancam, atau merendahkan teman melalui komentar di media sosial termasuk dalam kategori pelanggaran hukum daring, yaitu?", img: null, imgDesc: null, opsi: [ { t: "Perundungan Siber", c: true }, { t: "Kejahatan Siber", c: false }, { t: "Kekerasan Daring", c: false }, { t: "Pelecehan Daring", c: false } ], pen: "Pembahasan: Cyberbullying atau perundungan siber merupakan tindakan menyakiti orang lain menggunakan teknologi informasi secara sengaja." },
+            { id: 4, text: "Perhatikan gambar di atas! Perangkat jaringan yang digunakan untuk menghubungkan jaringan lokal menuju internet luas disebut perangkat?", img: "gambar/router.jpg", imgDesc: "[Keterangan Gambar Offline: Gambar perangkat router WiFi dengan beberapa antena penangkap sinyal.]", opsi: [ { t: "Perangkat Router", c: true }, { t: "Perangkat Switch", c: false }, { t: "Perangkat Penghubung", c: false }, { t: "Perangkat Modem", c: false } ], pen: "Pembahasan: Perangkat router berfungsi mengarahkan lalu lintas data antara jaringan lokal komputer dengan jaringan internet." },
+            { id: 5, text: "Perangkat lunak yang dipasang di komputer dengan tujuan untuk mencegah masuknya program perusak dikenal sebagai aplikasi?", img: null, imgDesc: null, opsi: [ { t: "Aplikasi Antivirus", c: true }, { t: "Program Pelindung", c: false }, { t: "Sistem Keamanan", c: false }, { t: "Perangkat Penjaga", c: false } ], pen: "Pembahasan: Aplikasi antivirus bertugas untuk mendeteksi, mencegah, dan menghapus malware atau perangkat lunak jahat." },
+            { id: 6, text: "Memancing korban menggunakan situs palsu untuk menjebak mereka agar memasukkan kata sandi dan data pribadi disebut?", img: null, imgDesc: null, opsi: [ { t: "Tindakan Phising", c: true }, { t: "Tindakan Hacking", c: false }, { t: "Tindakan Skaming", c: false }, { t: "Tindakan Carding", c: false } ], pen: "Pembahasan: Tindakan phising adalah penipuan memancing korban (fishing) agar memberikan data rahasia melalui situs tiruan." },
+            { id: 7, text: "Karya visual yang biasanya digunakan untuk mengkampanyekan pentingnya menjaga keamanan internet kepada siswa sekolah disebut?", img: null, imgDesc: null, opsi: [ { t: "Poster Digital", c: true }, { t: "Gambar Digital", c: false }, { t: "Lukisan Digital", c: false }, { t: "Sketsa Digital", c: false } ], pen: "Pembahasan: Poster digital sangat efektif sebagai media kampanye edukatif tentang keamanan berinternet karena sifatnya yang menarik." },
+            { id: 8, text: "Perhatikan gambar di atas! Program jahat yang menyusup untuk merusak atau mencuri data sistem komputer ini disebut apa?", img: "gambar/virus.jpg", imgDesc: "[Keterangan Gambar Offline: Gambar ilustrasi virus komputer yang berbentuk tengkorak merah di layar monitor.]", opsi: [ { t: "Virus Komputer", c: true }, { t: "Worm Komputer", c: false }, { t: "Trojan Komputer", c: false }, { t: "Spam Komputer", c: false } ], pen: "Pembahasan: Virus komputer adalah program yang bisa menggandakan dirinya sendiri dan menyusup untuk merusak data." },
+            { id: 9, text: "Semua rekam aktivitas, unggahan, dan pencarian yang kita tinggalkan secara permanen saat berselancar di dunia maya disebut?", img: null, imgDesc: null, opsi: [ { t: "Jejak Digital", c: true }, { t: "Rekam Digital", c: false }, { t: "Tanda Digital", c: false }, { t: "Bukti Digital", c: false } ], pen: "Pembahasan: Jejak digital merupakan data aktivitas internet pengguna yang bisa dilacak dan umumnya sangat sulit dihilangkan sepenuhnya." },
+            { id: 10, text: "Sebelum membagikan sebuah informasi sensitif dari media sosial ke grup keluarga, hal utama yang harus dilakukan adalah?", img: null, imgDesc: null, opsi: [ { t: "Cek Fakta", c: true }, { t: "Cek Sumber", c: false }, { t: "Cek Penulis", c: false }, { t: "Cek Tanggal", c: false } ], pen: "Pembahasan: Memeriksa fakta (cek fakta) sangat krusial untuk menghentikan penyebaran informasi palsu." },
+            { id: 11, text: "Simbol gembok (HTTPS) yang muncul pada bilah alamat peramban menandakan bahwa transmisi data pada situs web tersebut?", img: null, imgDesc: null, opsi: [ { t: "Sangat Aman", c: true }, { t: "Cukup Aman", c: false }, { t: "Tidak Aman", c: false }, { t: "Kurang Aman", c: false } ], pen: "Pembahasan: HTTPS menandakan bahwa protokol menggunakan enkripsi yang sangat aman untuk transfer data antara server dan pengguna." },
+            { id: 12, text: "Perhatikan gambar di atas! Teknologi jaringan tanpa kabel yang biasa digunakan secara umum di sekolah atau kafe disebut?", img: "gambar/wifi.jpg", imgDesc: "[Keterangan Gambar Offline: Gambar simbol sinyal radio nirkabel melengkung ke atas khas logo WiFi.]", opsi: [ { t: "Jaringan Nirkabel", c: true }, { t: "Jaringan Berkabel", c: false }, { t: "Jaringan Seluler", c: false }, { t: "Jaringan Optik", c: false } ], pen: "Pembahasan: Wi-Fi merupakan salah satu teknologi jaringan nirkabel (wireless) yang memanfaatkan gelombang radio." },
+            { id: 13, text: "Mengunduh perangkat lunak bajakan dari situs yang tidak diakui dapat secara drastis meningkatkan risiko terjadinya masalah berupa?", img: null, imgDesc: null, opsi: [ { t: "Infeksi Virus", c: true }, { t: "Hilang Data", c: false }, { t: "Rusak Sistem", c: false }, { t: "Mati Total", c: false } ], pen: "Pembahasan: Perangkat lunak bajakan sering kali disusupi malware yang menyebabkan infeksi virus pada perangkat." },
+            { id: 14, text: "Aplikasi perangkat lunak yang berfungsi menerjemahkan kode dan digunakan untuk membuka berbagai halaman web di internet dikenal sebagai?", img: null, imgDesc: null, opsi: [ { t: "Peramban Web", c: true }, { t: "Pencari Web", c: false }, { t: "Penjelajah Web", c: false }, { t: "Pembuka Web", c: false } ], pen: "Pembahasan: Peramban web (browser) adalah program untuk mengakses dan menampilkan informasi di World Wide Web." },
+            { id: 15, text: "Perusahaan yang menyediakan jasa layanan sambungan koneksi internet (ISP) kepada pengguna di rumah atau kantor disebut dengan?", img: null, imgDesc: null, opsi: [ { t: "Penyedia Jasa", c: true }, { t: "Penyalur Jasa", c: false }, { t: "Pengirim Jasa", c: false }, { t: "Pembuat Jasa", c: false } ], pen: "Pembahasan: Internet Service Provider (ISP) dalam bahasa Indonesia disebut Penyedia Jasa Internet." },
+            { id: 16, text: "Perhatikan gambar di atas! Sistem keamanan yang bertugas menyaring seluruh lalu lintas data yang masuk ke jaringan lokal disebut?", img: "gambar/firewall.jpg", imgDesc: "[Keterangan Gambar Offline: Gambar ilustrasi susunan batu bata menyala menahan serangan, representasi dari tembok api.]", opsi: [ { t: "Tembok Api", c: true }, { t: "Tembok Baja", c: false }, { t: "Tembok Besi", c: false }, { t: "Tembok Kaca", c: false } ], pen: "Pembahasan: Tembok api (firewall) memonitor dan mengontrol lalu lintas jaringan yang masuk dan keluar berdasarkan aturan keamanan." },
+            { id: 17, text: "Pesan elektronik sampah yang dikirimkan secara massal, bertubi-tubi, dan sering kali berisi modus penipuan lewat email disebut?", img: null, imgDesc: null, opsi: [ { t: "Pesan Spam", c: true }, { t: "Pesan Sampah", c: false }, { t: "Pesan Palsu", c: false }, { t: "Pesan Iklan", c: false } ], pen: "Pembahasan: Spam adalah pengiriman pesan berantai elektronik yang tidak dikehendaki dan sering bersifat mengganggu." },
+            { id: 18, text: "Malware merupakan istilah payung untuk semua jenis perangkat lunak yang dirancang dengan tujuan jahat yang berarti?", img: null, imgDesc: null, opsi: [ { t: "Perangkat Jahat", c: true }, { t: "Perangkat Buruk", c: false }, { t: "Perangkat Palsu", c: false }, { t: "Perangkat Kotor", c: false } ], pen: "Pembahasan: Malware singkatan dari Malicious Software yang berarti perangkat lunak yang dirancang untuk niat jahat." },
+            { id: 19, text: "Tindakan pencegahan dasar yang wajib dilakukan segera setelah selesai menggunakan akun pribadi di komputer fasilitas sekolah adalah?", img: null, imgDesc: null, opsi: [ { t: "Keluar Akun", c: true }, { t: "Tutup Akun", c: false }, { t: "Hapus Akun", c: false }, { t: "Ganti Akun", c: false } ], pen: "Pembahasan: Logout (keluar akun) menghentikan sesi login Anda, sehingga orang lain tidak bisa mengakses data privasi Anda." },
+            { id: 20, text: "Komputer dengan spesifikasi tinggi yang bertugas memproses dan melayani permintaan data dari komputer lain di jaringan disebut?", img: null, imgDesc: null, opsi: [ { t: "Komputer Server", c: true }, { t: "Komputer Client", c: false }, { t: "Komputer Master", c: false }, { t: "Komputer Induk", c: false } ], pen: "Pembahasan: Komputer server berfungsi menyediakan sumber daya, data, dan berbagai layanan untuk klien di jaringan." },
+            { id: 21, text: "Bentuk kejahatan terencana yang dilakukan dengan memanfaatkan teknologi jaringan komputer dan internet secara umum sering disebut istilah?", img: null, imgDesc: null, opsi: [ { t: "Kejahatan Siber", c: true }, { t: "Kejahatan Maya", c: false }, { t: "Kejahatan Daring", c: false }, { t: "Kejahatan Mesin", c: false } ], pen: "Pembahasan: Kejahatan siber (cybercrime) meliputi berbagai kejahatan digital seperti peretasan, penipuan online, dan pencurian data." },
+            { id: 22, text: "Mengunduh file resmi secara rutin dari pengembang OS berguna untuk menutupi celah sistem. Tindakan ini dikenal dengan nama?", img: null, imgDesc: null, opsi: [ { t: "Pembaruan Sistem", c: true }, { t: "Penggantian Sistem", c: false }, { t: "Pemasangan Sistem", c: false }, { t: "Pembersihan Sistem", c: false } ], pen: "Pembahasan: Update (pembaruan sistem) bertujuan memperbarui fitur dan memperbaiki celah keamanan (bug) sebelumnya." },
+            { id: 23, text: "Menggunakan internet untuk mencari materi pelajaran sekolah dan mengerjakan kuis virtual merupakan bentuk penerapan metode dari?", img: null, imgDesc: null, opsi: [ { t: "Belajar Daring", c: true }, { t: "Belajar Luring", c: false }, { t: "Belajar Jauh", c: false }, { t: "Belajar Dekat", c: false } ], pen: "Pembahasan: E-Learning atau pembelajaran elektronik dilakukan dengan metode daring (dalam jaringan internet)." },
+            { id: 24, text: "Tindakan menyalin karya tulisan orang lain di internet kemudian mengakuinya sebagai karya sendiri merupakan bentuk pelanggaran pada?", img: null, imgDesc: null, opsi: [ { t: "Hak Cipta", c: true }, { t: "Hak Paten", c: false }, { t: "Hak Pribadi", c: false }, { t: "Hak Khusus", c: false } ], pen: "Pembahasan: Plagiasi atau pencurian karya digital merupakan pelanggaran langsung terhadap Hak Cipta pembuat aslinya." },
+            { id: 25, text: "Langkah menjaga kerahasiaan informasi personal seperti nomor telepon dan alamat rumah di media sosial adalah bentuk penjagaan?", img: null, imgDesc: null, opsi: [ { t: "Privasi Data", c: true }, { t: "Rahasia Data", c: false }, { t: "Keamanan Data", c: false }, { t: "Integritas Data", c: false } ], pen: "Pembahasan: Privasi data memastikan perlindungan terhadap informasi identitas pribadi (PII) dari akses pihak yang tidak berkepentingan." }
+        ];
+
+        // VARIABEL SISTEM KUIS
+        let soalDiacak = [];
+        let indexSoalSaatIni = 0;
+        let skorBenar = 0; 
+        const jumlahSoal = 25;
+        let dataStatusSoal = {}; // Sistem flagging untuk menandai soal terjawab
+
+        // IDENTITAS PENGGUNA
+        let penggunaSaatIni = { nama: "", kelas: "" };
+
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        document.addEventListener('DOMContentLoaded', () => {
+            tampilkanRiwayat();
+        });
+
+        // FUNGSI PENGACAK ARRAY
+        function acakArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // FUNGSI MEMULAI KUIS
+        function mulaiKuis() {
+            const inputNama = document.getElementById('namaLengkap').value.trim();
+            const inputKelas = document.getElementById('kelas').value.trim();
+
+            if(!inputNama || !inputKelas) {
+                alert("Harap isi Nama Lengkap dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            penggunaSaatIni.nama = inputNama;
+            penggunaSaatIni.kelas = inputKelas;
+
+            // RESET VARIABEL SECARA MENYELURUH & PENGACAKAN
+            skorBenar = 0;
+            dataStatusSoal = {};
+            indexSoalSaatIni = 0;
+            
+            soalDiacak = acakArray(bankSoal);
+
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'block';
+            
+            perbaruiUI();
+        }
+
+        // PERBARUI TAMPILAN KUIS
+        function perbaruiUI() {
+            const dataSoal = soalDiacak[indexSoalSaatIni];
+            
+            // Render Nomor Soal & Pertanyaan
+            document.getElementById('question-number').innerText = `Soal ${indexSoalSaatIni + 1} dari ${jumlahSoal}`;
+            document.getElementById('question-text').innerText = dataSoal.text;
+
+            // Render Gambar jika ada
+            const imgContainer = document.getElementById('img-container');
+            if(dataSoal.img) {
+                imgContainer.style.display = 'block';
+                document.getElementById('question-img').src = dataSoal.img;
+                document.getElementById('question-img-desc').innerText = dataSoal.imgDesc;
+            } else {
+                imgContainer.style.display = 'none';
+            }
+
+            // Render Opsi Jawaban (Acak Opsi)
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Cek apakah soal ini sudah dijawab sebelumnya dari dataStatusSoal
+            const statusJawab = dataStatusSoal[indexSoalSaatIni];
+            
+            // Pengacakan opsi hanya sekali saat dirender pertama kali, 
+            // Namun demi kemudahan implementasi kita acak ulang jika belum dijawab,
+            // Jika sudah dijawab kita render dari riwayat lokal state
+            let opsiRender = dataSoal.opsi;
+            if(!statusJawab) {
+                opsiRender = acakArray(dataSoal.opsi);
+                dataSoal.urutanOpsi = opsiRender; // Simpan urutan agar tidak berubah saat navigasi
+            } else {
+                opsiRender = dataSoal.urutanOpsi;
+            }
+
+            opsiRender.forEach((opsi, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = opsi.t;
+                
+                // Kembalikan status visual jika sudah pernah dijawab
+                if (statusJawab) {
+                    div.classList.add('disabled');
+                    if (opsi.c) div.classList.add('correct'); // Jawaban benar selalu hijau
+                    if (statusJawab.dipilih === index && !opsi.c) div.classList.add('wrong'); // Jika salah pilih, merah
+                } else {
+                    // Beri event listener jika belum dijawab
+                    div.onclick = () => pilihJawaban(opsi, index);
+                }
+                
+                optionsContainer.appendChild(div);
+            });
+
+            // Tampilkan atau Sembunyikan Penjelasan
+            const penjelasanDiv = document.getElementById('explanation');
+            if (statusJawab) {
+                penjelasanDiv.style.display = 'block';
+                penjelasanDiv.innerText = dataSoal.pen;
+            } else {
+                penjelasanDiv.style.display = 'none';
+            }
+
+            // Update Tombol Navigasi
+            document.getElementById('btn-prev').style.visibility = indexSoalSaatIni === 0 ? 'hidden' : 'visible';
+            const btnNext = document.getElementById('btn-next');
+            if (indexSoalSaatIni === jumlahSoal - 1) {
+                btnNext.innerText = "Selesai & Simpan Skor";
+                btnNext.style.backgroundColor = "var(--primary)";
+            } else {
+                btnNext.innerText = "Selanjutnya \u2192";
+                btnNext.style.backgroundColor = "var(--secondary)";
+            }
+
+            hitungSkorPersentase();
+        }
+
+        // FUNGSI PEMILIHAN JAWABAN (LIMITER & FLAG)
+        function pilihJawaban(opsi, indexPilihan) {
+            // Sistem Flagging: Jika sudah dijawab, batalkan klik
+            if (dataStatusSoal[indexSoalSaatIni]) return;
+
+            // Penggunaan Fungsi Pembatas (Limiter): Tandai bahwa soal ini telah dijawab
+            dataStatusSoal[indexSoalSaatIni] = { dipilih: indexPilihan, benar: opsi.c };
+
+            // Tambah skor jika benar
+            if (opsi.c) {
+                skorBenar++;
+            }
+
+            // Render ulang langsung untuk efek warna hijau/merah dan disable klik
+            perbaruiUI();
+        }
+
+        // NAVIGASI SOAL BERIKUTNYA/SEBELUMNYA
+        function navigasiSoal(arah) {
+            // Jika di soal terakhir dan klik 'Selesai'
+            if (indexSoalSaatIni === jumlahSoal - 1 && arah === 1) {
+                if (Object.keys(dataStatusSoal).length < jumlahSoal) {
+                    if(!confirm("Anda belum menjawab semua soal. Yakin ingin menyelesaikan kuis?")) return;
+                }
+                selesaikanKuis();
+                return;
+            }
+
+            indexSoalSaatIni += arah;
+            perbaruiUI();
+        }
+
+        // PERHITUNGAN BERBASIS PERSENTASE
+        function hitungSkorPersentase() {
+            let persentase = Math.round((skorBenar / jumlahSoal) * 100);
+            if (persentase > 100) persentase = 100; // Limiter tambahan
+            document.getElementById('skor-sementara').innerText = persentase;
+            return persentase;
+        }
+
+        // PENYELESAIAN DAN SIMPAN KE LOCAL STORAGE
+        function selesaikanKuis() {
+            const skorAkhir = hitungSkorPersentase();
+            
+            // Format waktu saat ini
+            const date = new Date();
+            const waktuStr = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes()}`;
+
+            // Buat objek data baru
+            const riwayatBaru = {
+                nama: penggunaSaatIni.nama,
+                kelas: penggunaSaatIni.kelas,
+                mapel: "INFORMATIKA KLS 9 - INF-K9-S2", // Kode spesifik agar tidak nyasar
+                nilai: skorAkhir,
+                waktu: waktuStr
+            };
+
+            // Ambil array dari localStorage atau buat baru
+            let dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            dataRekap.push(riwayatBaru);
+            
+            // Simpan kembali ke penyimpanan browser
+            localStorage.setItem('dataKuis', JSON.stringify(dataRekap));
+
+            alert(`Kuis Selesai!\nSkor Akhir Anda: ${skorAkhir}`);
+            
+            // Kembali ke layar awal
+            document.getElementById('login-section').style.display = 'block';
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('namaLengkap').value = "";
+            document.getElementById('kelas').value = "";
+            tampilkanRiwayat();
+        }
+
+        // MENAMPILKAN RIWAYAT DI TAMPILAN AWAL (TANPA MENGHAPUS HISTORY LAIN)
+        function tampilkanRiwayat() {
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            const tbody = document.getElementById('isiRiwayat');
+            tbody.innerHTML = "";
+
+            // Filter agar riwayat tidak nyasar, hanya tampilkan yang kode mapel-nya cocok dengan kuis ini
+            const dataFilter = dataRekap.filter(d => d.mapel === "INFORMATIKA KLS 9 - INF-K9-S2");
+
+            if (dataFilter.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat kuis untuk materi ini.</td></tr>';
+                return;
+            }
+
+            let rows = '';
+            dataFilter.forEach(data => {
+                rows += `<tr>
+                    <td>${data.nama}</td>
+                    <td>${data.kelas}</td>
+                    <td>${data.waktu}</td>
+                    <td><strong>${data.nilai}</strong></td>
+                </tr>`;
+            });
+            tbody.innerHTML = rows;
+        }
+    </script>
+</body>
+</html>

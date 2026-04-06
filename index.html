@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBS - SmartBankSoal Kelas 9</title>
+
+    <!-- GEMBOK KEAMANAN PWA -->
+    <script>
+        // Memeriksa status aktivasi untuk K9-S2 sesuai referensi keamanan PWA[cite: 2]
+        if (localStorage.getItem('sbs_active_status_K9-S2') !== 'true') {
+            window.location.replace("install.html");
+        }
+    </script>
+    <!-- =================== -->
+
+    <style>
+        /* Import Font dari Google Fonts[cite: 2] */
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Latar belakang gradasi yang lebih modern dan cocok untuk anak SMP */
+            background: linear-gradient(135deg, #667eea, #764ba2, #6B8DD6, #8E37D7);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 900;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        header h2 {
+            font-size: 1.4rem;
+            color: #764ba2;
+            font-weight: 700;
+        }
+
+        /* Styling untuk tempat gambar[cite: 2] */
+        .image-placeholder {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .image-placeholder img {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .image-placeholder img:hover {
+            transform: scale(1.02);
+        }
+
+        /* Styling Grid Tombol[cite: 2] */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 20px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            border: 2px solid rgba(255,255,255,0.2);
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+            filter: brightness(1.1);
+        }
+
+        /* Warna khusus untuk setiap tombol mata pelajaran */
+        .btn-pai { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .btn-pnc { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .btn-eng { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .btn-ipa { background: linear-gradient(135deg, #1abc9c, #16a085); }
+        .btn-mtk { background: linear-gradient(135deg, #f1c40f, #f39c12); color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .btn-ips { background: linear-gradient(135deg, #d35400, #e67e22); }
+        .btn-ind { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .btn-inf { background: linear-gradient(135deg, #34495e, #2c3e50); }
+        
+        .rekap-container {
+            margin-top: 15px;
+        }
+        .btn-rekap { 
+            background: linear-gradient(135deg, #FF512F, #DD2476); 
+            width: 100%;
+            font-size: 1.2rem;
+        }
+
+        /* Footer[cite: 2] */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            margin-top: auto;
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        footer a {
+            color: #764ba2;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Gaya untuk Tombol Update Notifikasi (Melayang)[cite: 2] */
+        #btn-update-app {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #E91E63; 
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 9999;
+            animation: munculDariBawah 0.5s ease-out;
+        }
+
+        #btn-update-app:hover {
+            background-color: #C2185B;
+        }
+
+        @keyframes munculDariBawah {
+            from { bottom: -50px; opacity: 0; }
+            to { bottom: 30px; opacity: 1; }
+        }
+
+        /* Responsiveness untuk layar kecil (HP)[cite: 2] */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            header h2 { font-size: 1.2rem; }
+            .container { margin: 15px; padding: 20px; }
+            .button-grid { grid-template-columns: 1fr; }
+            #btn-update-app { width: 90%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SBS SmartBankSoal</h1>
+            <h2>Sumatif Tengah Semester (STS)</h2>
+            <h2>Kelas 9 - Semester 2</h2>
+        </header>
+
+        <div class="image-placeholder">
+            <!-- Silakan ganti src dengan banner Murod/SBS yang Anda miliki -->
+            <img src="baner-sbs.png" alt="Banner SBS Kelas 9" onerror="this.src='https://via.placeholder.com/800x200/764ba2/ffffff?text=Selamat+Mengerjakan+Ujian+Kelas+9'">
+        </div>
+
+        <div class="button-grid">
+            <a href="soal/PAI-K9-S2.html" class="btn btn-pai">PENDIDIKAN AGAMA ISLAM</a>
+            <a href="soal/PNC-K9-S2.html" class="btn btn-pnc">PANCASILA</a>
+            <a href="soal/ENG-K9-S2.html" class="btn btn-eng">BAHASA INGGRIS</a>
+            <a href="soal/IPA-K9-S2.html" class="btn btn-ipa">ILMU PENGETAHUAN ALAM</a>
+            <a href="soal/MTK-K9-S2.html" class="btn btn-mtk">MATEMATIKA</a>
+            <a href="soal/IPS-K9-S2.html" class="btn btn-ips">ILMU PENGETAHUAN SOSIAL</a>
+            <a href="soal/IND-K9-S2.html" class="btn btn-ind">BAHASA INDONESIA</a>
+            <a href="soal/INF-K9-S2.html" class="btn btn-inf">INFORMATIKA</a>
+        </div>
+
+        <div class="rekap-container">
+            <a href="rekap.html" class="btn btn-rekap">REKAP</a>
+        </div>
+    </div>
+
+    <!-- Menggunakan footer dari referensi yang mempertahankan hak cipta dan link lynk.id[cite: 2] -->
+    <footer>
+        <p>oleh : Dwi Endrasto | Dibuat dengan ❤️ untuk generasi cerdas bangsa.</p>
+        <p style="margin-top: 10px; font-size: 0.85rem;">Produk ini asli jika didapatkan/dibeli melalui <br> 
+        <a href="https://lynk.id/smartbanksoal" target="_blank">https://lynk.id/smartbanksoal</a></p>
+    </footer>
+
+    <button id="btn-update-app" onclick="window.location.reload(true)">
+        🚀 Ada Update Soal Baru! Klik untuk Memperbarui
+    </button>
+
+    <!-- Script Service Worker untuk fitur PWA[cite: 2] -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker terdaftar dengan sukses.');
+                    })
+                    .catch(error => {
+                        console.log('Pendaftaran Service Worker gagal:', error);
+                    });
+            });
+
+            // Mendeteksi jika ada Service Worker versi baru yang mengambil alih
+            navigator.serviceWorker.addEventListener('controllerchange', function() {
+                // Tampilkan tombol update melayang
+                document.getElementById('btn-update-app').style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>

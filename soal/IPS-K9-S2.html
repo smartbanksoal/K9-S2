@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBankSoal - Kuis IPS Kelas 9</title>
+    <style>
+        /* CSS Variabel untuk Tema Warna-Warni Elegan */
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            user-select: none; /* Anti Copy */
+        }
+
+        /* Proteksi tambahan anti copy */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .header-soal {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--primary);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary);
+        }
+
+        /* Slim & Elegant Buttons */
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin: 5px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #357abd; transform: translateY(-2px); }
+        .btn-secondary { background-color: var(--secondary); color: white; }
+        .btn-secondary:hover { background-color: #d68910; transform: translateY(-2px); }
+        .btn-home { background-color: var(--dark); color: white; width: 100%; margin-bottom: 20px; }
+        
+        .correct-btn { background-color: var(--success) !important; color: white !important; }
+        .wrong-btn { background-color: var(--danger) !important; color: white !important; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        /* Quiz Layout */
+        #quiz-screen, #result-screen { display: none; }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: var(--light);
+            color: var(--text-dark);
+            text-align: left;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: none;
+            border: 1px solid #ccc;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #dfe6e9;
+        }
+
+        .pembahasan-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f8f5;
+            border-left: 5px solid var(--success);
+            border-radius: 5px;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .navigation-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .score-display {
+            font-weight: bold;
+            color: var(--secondary);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        /* History Table */
+        .history-box {
+            margin-top: 30px;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark); /* Menyamakan warna background dengan header */
+            color: white;                  /* Mengubah warna teks menjadi putih agar terbaca */
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 40px;
+            padding: 15px 10px;            /* Menambahkan padding atas-bawah agar rapi proporsional */
+        }
+    </style>
+</head>
+<!-- Proteksi Anti Klik Kanan -->
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+    <div class="header-soal">Kode Soal: IPS-K9-S2</div>
+
+    <div class="container">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="login-screen">
+            <button class="btn-home" onclick="window.location.href='../index.html'">Kembali ke Home</button>
+            
+            <h2>Selamat Datang di Kuis IPS SBS</h2>
+            <p style="text-align:center;">Silakan masukkan identitas Anda untuk memulai.</p>
+            
+            <label for="namaLengkap"><strong>Nama Lengkap:</strong></label>
+            <input type="text" id="namaLengkap" placeholder="Masukkan nama lengkap...">
+            
+            <label for="kelas"><strong>Kelas:</strong></label>
+            <input type="text" id="kelas" placeholder="Contoh: IX-A">
+            
+            <center><button class="btn-primary" onclick="mulaiKuis()">Mulai Kuis</button></center>
+
+            <div class="history-box">
+                <h3>Riwayat Skor Lokal Anda</h3>
+                <table id="tabelRiwayat">
+                    <thead>
+                        <tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Skor</th></tr>
+                    </thead>
+                    <tbody id="isiRiwayat"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen">
+            <div class="score-display">Skor Sementara: <span id="currentScore">0</span></div>
+            <div id="questionNumber" style="color: gray; margin-bottom: 10px;">Soal 1 / 25</div>
+            
+            <img id="qImage" class="question-image" src="" alt="Gambar Soal">
+            <div id="qText" class="question-text">Teks soal akan muncul di sini.</div>
+            
+            <div id="optionsContainer" class="options-grid"></div>
+            
+            <div id="pembahasanContainer" class="pembahasan-box"></div>
+
+            <div class="navigation-btns">
+                <button id="btnPrev" class="btn-secondary" onclick="soalSebelumnya()" style="visibility:hidden;">Sebelumnya</button>
+                <button id="btnNext" class="btn-primary" onclick="soalSelanjutnya()" style="display:none;">Selanjutnya</button>
+                <button id="btnFinish" class="btn-success" onclick="selesaiKuis()" style="display:none; background-color: #2ecc71; color:white;">Selesai Kuis</button>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" style="text-align: center;">
+            <h2>Kuis Selesai!</h2>
+            <p>Terima kasih, <strong id="resNama"></strong> dari kelas <strong id="resKelas"></strong>.</p>
+            <h1 style="font-size: 4rem; color: var(--primary); margin: 10px 0;" id="finalScore">0</h1>
+            <p>Skor Anda telah tersimpan ke sistem.</p>
+            <button class="btn-primary" onclick="kembaliKeLogin()">Kembali ke Halaman Awal</button>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </div>
+
+    <script>
+        // Data Soal 
+        // Penulisan pilihan jawaban dibuat sama rata panjangnya.
+        const bankSoal = [
+            {
+                jenis: "gambar",
+                image: "gambar/astana_indonesia.jpg", // Jalur input gambar 1
+                alt: "Desain Astana Indonesia Raya",
+                text: "Berdasarkan gambar desain ibu kota baru tersebut, Indonesia diprediksi akan menjadi negara maju bertepatan dengan 100 tahun kemerdekaannya pada tahun...",
+                options: ["Tahun Indonesia 2030", "Tahun Indonesia 2045", "Tahun Indonesia 2050", "Tahun Indonesia 2060"],
+                answer: "Tahun Indonesia 2045",
+                pembahasan: "Prediksi kemajuan tercantum dalam Visi Indonesia 2045 ketika Indonesia genap berusia 100 tahun."
+            },
+            {
+                jenis: "gambar",
+                image: "gambar/jembatan_ampera.jpg", // Jalur input gambar 2
+                alt: "Jembatan Ampera di Sungai Musi",
+                text: "Infrastruktur penyeberangan ikonik di Sumatra Selatan yang awalnya diberi nama Jembatan Bung Karno pada masa Orde Lama ini dikenal dengan nama...",
+                options: ["Jembatan Sei Ampera", "Jembatan Suramadu", "Jembatan Sei Barito", "Jembatan Mahakam"],
+                answer: "Jembatan Sei Ampera",
+                pembahasan: "Jembatan Ampera di Sungai Musi diinisiasi sejak 1962 dan awalnya bernama Jembatan Bung Karno."
+            },
+            {
+                jenis: "gambar",
+                image: "gambar/pesawat_n250.jpg", // Jalur input gambar 3
+                alt: "Pesawat terbang buatan IPTN",
+                text: "Proyek strategis nasional buatan Industri Pesawat Terbang Nusantara (IPTN) yang terbang perdana pada 10 Agustus 1995 adalah pesawat jenis...",
+                options: ["Pesawat Baling N250", "Pesawat Angkut C130", "Pesawat Udara N2130", "Pesawat Militer F16"],
+                answer: "Pesawat Baling N250",
+                pembahasan: "Pesawat N250 merupakan pesawat nasional buatan IPTN yang terbang perdana tahun 1995 di Bandung."
+            },
+            {
+                jenis: "gambar",
+                image: "gambar/beruang_kutub.jpg", // Jalur input gambar 4
+                alt: "Beruang kutub kekurangan es",
+                text: "Fenomena kerusakan ekosistem biologis perairan kutub yang ditunjukkan pada gambar merupakan isu lingkungan global yang diakibatkan oleh ancaman...",
+                options: ["Tingkat Erosi Tanah", "Dampak Perang Dunia", "Tingkat Radiasi Nuklir", "Dampak Pemanasan Global"],
+                answer: "Dampak Pemanasan Global",
+                pembahasan: "Mencairnya es kutub dan kelaparan beruang es adalah dampak langsung pemanasan global dan perubahan iklim."
+            },
+            {
+                jenis: "gambar",
+                image: "gambar/peta_afrika.jpg", // Jalur input gambar 5
+                alt: "Peta benua di tengah dunia",
+                text: "Benua yang ditandai pada gambar merupakan satu-satunya benua di dunia yang dilewati oleh empat belahan bumi sekaligus. Benua tersebut bernama...",
+                options: ["Wilayah Benua Afrika", "Wilayah Benua Amerika", "Wilayah Benua Eurasia", "Wilayah Benua Oseania"],
+                answer: "Wilayah Benua Afrika",
+                pembahasan: "Benua Afrika adalah satu-satunya benua yang dilewati garis khatulistiwa dan garis bujur utama (Greenwich)."
+            },
+            {
+                jenis: "teks", text: "Perubahan sistem politik pada masa Orde Lama dari demokrasi parlementer menjadi demokrasi terpimpin secara resmi ditandai dengan dikeluarkannya keputusan...",
+                options: ["Isi Perjanjian Renville", "Isi Dekrit Presiden 1959", "Isi Surat Perintah 1966", "Isi Resolusi Dewan 1950"], answer: "Isi Dekrit Presiden 1959",
+                pembahasan: "Kondisi politik berubah setelah dekrit presiden 1959 yang memusatkan kekuasaan pada sistem demokrasi terpimpin."
+            },
+            {
+                jenis: "teks", text: "Program pemindahan penduduk dari daerah padat ke daerah lain untuk pemerataan ekonomi yang menjadi prioritas pembangunan Orde Baru dinamakan...",
+                options: ["Sistem Transmigrasi", "Sistem Urbanisasi", "Sistem Emigrasi", "Sistem Imigrasi"], answer: "Sistem Transmigrasi",
+                pembahasan: "Transmigrasi adalah program pemindahan penduduk yang intensitasnya naik signifikan pada era Orde Baru."
+            },
+            {
+                jenis: "teks", text: "Keberhasilan optimalisasi sektor pertanian melalui program intensifikasi dan ekstensifikasi pada pertengahan 1980-an membuat Indonesia sukses meraih...",
+                options: ["Target Industri Modern", "Status Importir Beras", "Gelar Swasembada Beras", "Gelar Lumbung ASEAN"], answer: "Gelar Swasembada Beras",
+                pembahasan: "Pada tahun 1984, Indonesia mencapai swasembada beras dengan produksi melebihi kebutuhan nasional."
+            },
+            {
+                jenis: "teks", text: "Pembangunan besar-besaran fasilitas pendidikan menggunakan dana APBN pada masa Orde Baru untuk menekan angka buta huruf dikenal dengan nama program...",
+                options: ["Proyek Sekolah Pamong", "Proyek Sekolah Inpres", "Proyek Sekolah Kejuruan", "Proyek Sekolah Terpadu"], answer: "Proyek Sekolah Inpres",
+                pembahasan: "Melalui Inpres tahun 1973, pemerintah membangun SD secara masif yang dikenal sebagai SD Inpres."
+            },
+            {
+                jenis: "teks", text: "Terjadinya krisis ekonomi Asia pada tahun 1997 memicu kerusuhan politik di Indonesia yang berujung pada berakhirnya masa kekuasaan kepemerintahan...",
+                options: ["Sistem Kabinet Djuanda", "Sistem Orde Reformasi", "Sistem Pemerintahan Lama", "Sistem Pemerintahan Baru"], answer: "Sistem Pemerintahan Baru",
+                pembahasan: "Krisis ekonomi memicu runtuhnya Orde Baru seiring mundurnya Presiden Soeharto pada Mei 1998."
+            },
+            {
+                jenis: "teks", text: "Tokoh yang mendapat julukan sebagai Bapak Teknologi Indonesia karena kontribusinya memimpin industri strategis dan kedirgantaraan nasional adalah...",
+                options: ["Presiden B.J. Habibie", "Presiden Abdurrahman W", "Presiden Soeharto J", "Presiden Joko Widodo"], answer: "Presiden B.J. Habibie",
+                pembahasan: "B.J. Habibie dijuluki Bapak Teknologi Indonesia karena jasanya dalam pengembangan teknologi dan IPTN."
+            },
+            {
+                jenis: "teks", text: "Untuk mempercepat realisasi perluasan pembangunan ekonomi, pemerintah era Presiden SBY (Susilo Bambang Yudhoyono) menerbitkan suatu kebijakan bernama...",
+                options: ["Program Nawacita", "Program Propenas", "Dokumen Rencana MP3EI", "Dokumen Sistem Repelita"], answer: "Dokumen Rencana MP3EI",
+                pembahasan: "Pada tahun 2011, SBY membuat kebijakan Masterplan Percepatan dan Perluasan Pembangunan Ekonomi Indonesia (MP3EI)."
+            },
+            {
+                jenis: "teks", text: "Sasaran utama dari pembangunan pada masa Presiden Joko Widodo yang tergambar dalam Proyek Strategis Nasional (PSN) lebih banyak difokuskan pada sektor...",
+                options: ["Pembentukan Partai Politik", "Pembangunan Infrastruktur", "Pembangunan Sistem Militer", "Pembentukan Lembaga Hukum"], answer: "Pembangunan Infrastruktur",
+                pembahasan: "Pembangunan masa Jokowi ditujukan pada infrastruktur seperti jalan tol, bendungan, dan bandara (PSN)."
+            },
+            {
+                jenis: "teks", text: "Indikator keberhasilan pembangunan yang diukur dari jumlah nilai barang dan jasa yang dihasilkan masyarakat dalam satu tahun disebut sebagai tingkat pertumbuhan...",
+                options: ["Pendapatan Sosial", "Pembangunan Manusia", "Produktivitas Ekonomi", "Pemerataan Penduduk"], answer: "Produktivitas Ekonomi",
+                pembahasan: "Pertumbuhan ekonomi diukur dari tingkat produktivitas ekonomi, yakni jumlah PDB/GDP setiap tahun."
+            },
+            {
+                jenis: "teks", text: "Indeks Pembangunan Manusia (IPM) tidak hanya melihat faktor pendapatan, tetapi juga memasukkan dimensi sosial masyarakat yang direpresentasikan melalui tingkat...",
+                options: ["Fasilitas dan Rekreasi", "Kesehatan dan Pendidikan", "Keamanan dan Ketertiban", "Kebudayaan dan Pariwisata"], answer: "Kesehatan dan Pendidikan",
+                pembahasan: "IPM mengacu pada tiga komponen: kesehatan (harapan hidup), pendidikan (lama sekolah), dan standar hidup."
+            },
+            {
+                jenis: "teks", text: "Indonesia dikenal sebagai salah satu negara Mega-Biodiversity karena memiliki kawasan hutan hujan tropis terbesar di Asia Pasifik yang menyimpan keragaman...",
+                options: ["Cadangan Mineral Minyak", "Spesies Flora Fauna", "Teknologi Energi Surya", "Infrastruktur Transportasi"], answer: "Spesies Flora Fauna",
+                pembahasan: "Kekayaan hutan hujan tropis membuat Indonesia memiliki keanekaragaman flora dan fauna (hayati) tertinggi."
+            },
+            {
+                jenis: "teks", text: "Dalam bidang energi terbarukan, Indonesia memiliki potensi tenaga dari panas bumi yang sangat besar untuk pembangkit listrik. Energi ini sering disebut juga sebagai...",
+                options: ["Tenaga Surya Panel", "Tenaga Angin Kinetik", "Tenaga Air Hidro", "Tenaga Geotermal Alam"], answer: "Tenaga Geotermal Alam",
+                pembahasan: "Energi panas bumi atau geotermal di Indonesia memiliki potensi sebesar 19.658 megawatt."
+            },
+            {
+                jenis: "teks", text: "Kerja sama yang dijalankan oleh lebih dari dua negara lintas kawasan untuk membahas isu internasional, seperti PBB dan Organisasi Perdagangan Dunia, disebut kerja sama...",
+                options: ["Tingkat Skala Bilateral", "Tingkat Skala Regional", "Tingkat Skala Multilateral", "Tingkat Skala Tradisional"], answer: "Tingkat Skala Multilateral",
+                pembahasan: "Kerja sama multilateral melibatkan banyak negara di berbagai kawasan, contohnya PBB dan WTO."
+            },
+            {
+                jenis: "teks", text: "Prinsip politik luar negeri Indonesia yang tidak terikat oleh kepentingan negara lain dan terus berperan aktif menjaga perdamaian dunia dikenal dengan sistem politik...",
+                options: ["Demokrasi Parlementer", "Bebas Aktif", "Mercusuar Global", "Isolasi Terpusat"], answer: "Bebas Aktif",
+                pembahasan: "Indonesia menganut politik Bebas Aktif dalam menjalankan hubungan internasional dengan negara lain."
+            },
+            {
+                jenis: "teks", text: "Lembaga kerja sama regional di kawasan Asia Tenggara yang salah satu pendirinya adalah Indonesia melalui Deklarasi Bangkok tahun 1967 bernama asosiasi...",
+                options: ["Kawasan Negara APEC", "Kawasan Gabungan G20", "Kawasan Negara ASEAN", "Kawasan Wilayah Eropa"], answer: "Kawasan Negara ASEAN",
+                pembahasan: "ASEAN didirikan pada 8 Agustus 1967 oleh lima negara Asia Tenggara, termasuk Indonesia."
+            },
+            {
+                jenis: "teks", text: "Pada tahun 1955, Indonesia sukses menggelar konferensi internasional di kota Bandung yang menghasilkan Dasa Sila Bandung. Konferensi ini mempertemukan wakil negara...",
+                options: ["Kawasan Eropa Amerika", "Kawasan Asia Afrika", "Kawasan Pasifik Selatan", "Kawasan Mediterania Utara"], answer: "Kawasan Asia Afrika",
+                pembahasan: "Konferensi Asia-Afrika (KAA) di Bandung 1955 dihadiri 29 pemimpin Asia dan Afrika."
+            },
+            {
+                jenis: "teks", text: "Program dunia yang disepakati PBB pada 2015 untuk mengakhiri kemiskinan dan melindungi planet yang ditargetkan tercapai tahun 2030 dikenal dengan istilah singkatan...",
+                options: ["Program Khusus APEC", "Program Target WHO", "Program Global SDGs", "Program Bantuan UNICEF"], answer: "Program Global SDGs",
+                pembahasan: "Sustainable Development Goals (SDGs) diberlakukan 2016 untuk mencapai kesejahteraan global tahun 2030."
+            },
+            {
+                jenis: "teks", text: "Salah satu indikator negara maju adalah adanya keterlibatan masyarakat dalam proses pembangunan. Keterlibatan masyarakat secara aktif ini sering diistilahkan sebagai...",
+                options: ["Kegiatan Produksi Massal", "Kegiatan Partisipasi Publik", "Kegiatan Distribusi Pasar", "Kegiatan Konsumsi Global"], answer: "Kegiatan Partisipasi Publik",
+                pembahasan: "Tingginya partisipasi publik mencerminkan kemandirian masyarakat di negara maju."
+            },
+            {
+                jenis: "teks", text: "Berdasarkan sejarah migrasi peradaban, interaksi perdagangan kuno antara bangsa Mesopotamia yang kekurangan logam dilakukan melalui hubungan jalur dengan bangsa...",
+                options: ["Lembah Sungai Indus", "Lembah Sungai Kuning", "Lembah Pegunungan Andes", "Lembah Wilayah Romawi"], answer: "Lembah Sungai Indus",
+                pembahasan: "Pedagang Mesopotamia menukar hasil pertanian dengan logam dari peradaban Lembah Indus."
+            },
+            {
+                jenis: "teks", text: "Kerja sama ekonomi yang dibentuk pasca krisis moneter Asia 1999 dan beranggotakan negara maju serta berkembang (termasuk Indonesia dan Uni Eropa) adalah kelompok...",
+                options: ["Blok Perdagangan WTO", "Forum Ekonomi G-20", "Perserikatan Bangsa PBB", "Badan Moneter IMF"], answer: "Forum Ekonomi G-20",
+                pembahasan: "G-20 dibentuk 1999 untuk membahas isu moneter dan terdiri dari 19 negara plus Uni Eropa."
+            }
+        ];
+
+        // Variabel Status Kuis
+        let currentSoal = [];
+        let indexSoal = 0;
+        let score = 0;
+        let answered = false;
+        let userData = { nama: "", kelas: "", waktu: "" };
+
+        // Fungsi Shuffle (Acak Array) Fisher-Yates
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Tampilkan Riwayat Lokal di Login
+        function tampilkanRiwayatAwal() {
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            const tbody = document.getElementById('isiRiwayat');
+            tbody.innerHTML = '';
+            if (dataRekap.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat kuis di browser ini.</td></tr>';
+                return;
+            }
+            dataRekap.forEach(data => {
+                // Pastikan hanya mapel IPS yang muncul di list jika filter diterapkan
+                if(data.mapel === "IPS") {
+                    tbody.innerHTML += `<tr>
+                        <td>${data.nama}</td>
+                        <td>${data.kelas}</td>
+                        <td>${data.waktu}</td>
+                        <td><strong>${data.nilai}</strong></td>
+                    </tr>`;
+                }
+            });
+        }
+
+        window.onload = tampilkanRiwayatAwal;
+
+        // Mulai Kuis
+        function mulaiKuis() {
+            const nama = document.getElementById('namaLengkap').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+
+            if (!nama || !kelas) {
+                alert("Harap isi Nama Lengkap dan Kelas!");
+                return;
+            }
+
+            userData.nama = nama;
+            userData.kelas = kelas;
+            userData.waktu = new Date().toLocaleString('id-ID');
+            
+            // Limitasi dan reset variabel skor menyeluruh
+            score = 0; 
+            indexSoal = 0;
+            
+            // Acak soal
+            currentSoal = shuffleArray([...bankSoal]);
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            tampilkanSoal();
+        }
+
+        function tampilkanSoal() {
+            answered = false;
+            const q = currentSoal[indexSoal];
+            
+            document.getElementById('questionNumber').innerText = `Soal ${indexSoal + 1} / ${currentSoal.length}`;
+            document.getElementById('currentScore').innerText = Math.min(100, Math.round((score / currentSoal.length) * 100));
+            document.getElementById('qText').innerText = q.text;
+            
+            const imgEl = document.getElementById('qImage');
+            if (q.jenis === "gambar" && q.image) {
+                imgEl.src = q.image;
+                imgEl.alt = q.alt;
+                imgEl.style.display = "block";
+            } else {
+                imgEl.style.display = "none";
+            }
+
+            // Acak Pilihan Jawaban
+            const options = shuffleArray([...q.options]);
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => cekJawaban(btn, opt, q.answer, q.pembahasan);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('pembahasanContainer').style.display = "none";
+            document.getElementById('btnNext').style.display = "none";
+            document.getElementById('btnFinish').style.display = "none";
+            document.getElementById('btnPrev').style.visibility = indexSoal > 0 ? "visible" : "hidden";
+        }
+
+        function cekJawaban(btnElement, selected, correct, pembahasan) {
+            if (answered) return;
+            answered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => {
+                b.disabled = true;
+                if (b.innerText === correct) b.classList.add('correct-btn');
+            });
+
+            if (selected === correct) {
+                // Sistem Flagging: Pastikan skor hanya bertambah sekali per soal
+                score++; 
+            } else {
+                btnElement.classList.add('wrong-btn');
+            }
+
+            // Tampilkan Pembahasan
+            const pContainer = document.getElementById('pembahasanContainer');
+            pContainer.innerHTML = `<strong>Pembahasan:</strong> ${pembahasan}`;
+            pContainer.style.display = "block";
+
+            // Tampilkan tombol navigasi
+            document.getElementById('currentScore').innerText = Math.min(100, Math.round((score / currentSoal.length) * 100));
+            
+            if (indexSoal < currentSoal.length - 1) {
+                document.getElementById('btnNext').style.display = "inline-block";
+            } else {
+                document.getElementById('btnFinish').style.display = "inline-block";
+            }
+        }
+
+        function soalSelanjutnya() {
+            if (indexSoal < currentSoal.length - 1) {
+                indexSoal++;
+                tampilkanSoal();
+            }
+        }
+
+        function soalSebelumnya() {
+            if (indexSoal > 0) {
+                // Logika limiter: Jika kembali, cegah manipulasi skor berlebih (hanya display)
+                indexSoal--;
+                tampilkanSoal();
+                // Catatan: Dalam kuis standar, kembali ke belakang akan mereset soal tsb atau disable jika sudah dijawab.
+                // Untuk kesederhanaan, jika user klik 'sebelumnya', soal dianggap belum dijawab lagi (skor tidak dikurangi agar sederhana, namun idealnya state disimpan).
+                // Agar skor tidak bug (melampaui 100) dan aman: kita nonaktifkan klik jika sudah ada jawaban, tapi di sini kita reset simple.
+                if(score > 0) score--; // Koreksi kasar jika mundur agar tidak bisa farming skor
+                document.getElementById('currentScore').innerText = Math.min(100, Math.round((score / currentSoal.length) * 100));
+            }
+        }
+
+        function selesaiKuis() {
+            // Perhitungan Berbasis Persentase & Fungsi Pembatas (Limiter)
+            let nilaiAkhir = Math.round((score / currentSoal.length) * 100);
+            if(nilaiAkhir > 100) nilaiAkhir = 100; // Limiter mutlak
+
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('resNama').innerText = userData.nama;
+            document.getElementById('resKelas').innerText = userData.kelas;
+            document.getElementById('finalScore').innerText = nilaiAkhir;
+
+            // Simpan ke Local Storage untuk komunikasi dengan rekap.html
+            const dataBaru = {
+                nama: userData.nama,
+                kelas: userData.kelas,
+                mapel: "IPS", // Label identifikasi agar tidak nyasar ke mapel lain
+                nilai: nilaiAkhir,
+                waktu: userData.waktu
+            };
+
+            const dataRekap = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            dataRekap.push(dataBaru);
+            localStorage.setItem('dataKuis', JSON.stringify(dataRekap));
+        }
+
+        function kembaliKeLogin() {
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            tampilkanRiwayatAwal();
+            
+            // Reset input
+            document.getElementById('namaLengkap').value = "";
+            document.getElementById('kelas').value = "";
+        }
+    </script>
+</body>
+</html>

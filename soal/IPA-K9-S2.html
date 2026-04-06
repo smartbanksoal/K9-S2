@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif SmartBankSoal | IPA-K9-S2</title>
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #4CAF50;
+            --danger: #FF6B6B;
+            --dark: #2D3436;
+            --light: #F9F9F9;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Keamanan: Anti Select & Copy Paste */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74EBD5 0%, #9FACE6 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--dark);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Header & Footer */
+        header {
+            background: var(--glass);
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .kode-soal {
+            color: var(--primary);
+            font-size: 1rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        footer {
+            background: var(--dark);
+            color: #fff;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.9rem;
+            margin-top: auto;
+            border-top: 3px solid var(--primary);
+        }
+
+        /* Container & Screens */
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .screen {
+            background: var(--glass);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .btn:hover { background: #574BFF; }
+        .btn:active { transform: scale(0.98); }
+        .btn-home { background: #009688; margin-bottom: 20px; }
+        .btn-home:hover { background: #00796B; }
+        .btn-nav { width: auto; background: #607D8B; }
+        .btn-nav:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Quiz Elements */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .question-image-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .question-image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .image-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            color: var(--dark);
+        }
+
+        .option-btn:not(:disabled):hover {
+            border-color: var(--primary);
+            background: #F0EFFF;
+        }
+
+        .option-btn.correct {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .option-btn.wrong {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .discussion {
+            margin-top: 20px;
+            padding: 15px;
+            background: #E3F2FD;
+            border-left: 5px solid #2196F3;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* History Table */
+        .history-container {
+            margin-top: 30px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th { background: #f1f1f1; position: sticky; top: 0; }
+        .score-high { color: var(--secondary); font-weight: bold; }
+    </style>
+</head>
+<!-- Keamanan: Mencegah Klik Kanan dan Copy Paste -->
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+    <header>
+        SmartBankSoal
+        <span class="kode-soal">Kode Soal: IPA-K9-S2</span>
+    </header>
+
+    <div class="container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="login-screen" class="screen active">
+            <h2 style="text-align: center; color: var(--primary); margin-top: 0;">Selamat Datang!</h2>
+            
+            <button class="btn btn-home" onclick="window.location.href='../index.html'">Kembali ke Home</button>
+
+            <div class="form-group">
+                <label for="input-nama">Nama Lengkap</label>
+                <input type="text" id="input-nama" placeholder="Masukkan nama lengkap Anda" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="input-kelas">Kelas</label>
+                <input type="text" id="input-kelas" placeholder="Contoh: 9A" autocomplete="off">
+            </div>
+            <button class="btn" onclick="startQuiz()">Mulai Kuis</button>
+
+            <!-- Riwayat Skor (Hanya untuk IPA-K9-S2 agar tidak nyasar) -->
+            <div class="history-container">
+                <h3 style="margin-top: 0; font-size: 1.1rem;">Riwayat Skor (IPA-K9-S2)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Skor</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- Diisi via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: KUIS -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <span id="question-counter">Soal: 1 / 25</span>
+                <span id="live-score">Skor Sementara: 0</span>
+            </div>
+
+            <div id="question-container">
+                <!-- Konten Soal Dirender via JS -->
+            </div>
+
+            <div id="discussion-container" class="discussion">
+                <strong>Pembahasan:</strong> <span id="discussion-text"></span>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-nav" id="btn-prev" onclick="navigate(-1)" disabled>Sebelumnya</button>
+                <button class="btn btn-nav" id="btn-next" onclick="navigate(1)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: HASIL -->
+        <div id="result-screen" class="screen" style="text-align: center;">
+            <h2 style="color: var(--primary);">Kuis Selesai!</h2>
+            <h1 style="font-size: 4rem; margin: 20px 0; color: var(--secondary);" id="final-score">100</h1>
+            <p id="result-msg" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+            <button class="btn" onclick="finishQuiz()">Selesai & Simpan Riwayat</button>
+        </div>
+    </div>
+
+    <footer>
+        Oleh: Dwi Endrasto | dibuat dengan ❤️ untuk generasi cerdas bangsa.
+    </footer>
+
+    <script>
+        /* 
+        =========================================
+        DATABASE SOAL & PENGATURAN KUIS
+        =========================================
+        */
+        const MAPEL_KODE = "IPA-K9-S2";
+        const TOTAL_QUESTIONS = 25;
+
+        // Kumpulan 25 Soal (Sesuai dengan kriteria: 5 Bergambar, Opsi 3 Kata)
+        const rawQuestions = [
+            // --- BAB 5: Reaksi Kimia ---
+            {
+                text: "Gelembung gas pada minuman bersoda merupakan hasil dari sebuah proses...",
+                options: [
+                    { text: "Reaksi penguraian karbonat", correct: true },
+                    { text: "Reaksi sintesis karbonat", correct: false },
+                    { text: "Reaksi pertukaran ganda", correct: false },
+                    { text: "Reaksi kombinasi langsung", correct: false }
+                ],
+                discussion: "Asam karbonat dalam minuman bersoda terurai (dekomposisi) menjadi air dan gas karbon dioksida."
+            },
+            {
+                text: "Proses memasak nasi dari beras mentah termasuk ke dalam kelompok...",
+                options: [
+                    { text: "Perubahan kimia ireversibel", correct: true },
+                    { text: "Perubahan fisika reversibel", correct: false },
+                    { text: "Perubahan biologi lambat", correct: false },
+                    { text: "Perubahan mekanik cepat", correct: false }
+                ],
+                discussion: "Memasak nasi menghasilkan zat baru dengan sifat berbeda dan tidak dapat kembali menjadi beras (ireversibel)."
+            },
+            {
+                text: "Paku besi (Fe) yang dimasukkan ke dalam larutan tembaga sulfat akan mengalami...",
+                options: [
+                    { text: "Reaksi penggantian tunggal", correct: true },
+                    { text: "Reaksi penguraian tunggal", correct: false },
+                    { text: "Reaksi pertukaran ganda", correct: false },
+                    { text: "Reaksi kombinasi ganda", correct: false }
+                ],
+                discussion: "Besi menggantikan posisi tembaga dalam senyawa karena besi lebih reaktif."
+            },
+            {
+                text: "Reaksi antara asam lambung dan obat maag (basa) merupakan contoh...",
+                options: [
+                    { text: "Reaksi netralisasi metatesis", correct: true },
+                    { text: "Reaksi pembakaran eksotermik", correct: false },
+                    { text: "Reaksi penguraian panas", correct: false },
+                    { text: "Reaksi pengendapan tunggal", correct: false }
+                ],
+                discussion: "Asam dan basa bereaksi membentuk garam dan air, yang merupakan ciri reaksi netralisasi (pertukaran ganda)."
+            },
+            {
+                text: "Untuk mempercepat pelarutan bongkahan gula merah di dalam air, maka perlu...",
+                options: [
+                    { text: "Memperbesar luas permukaan", correct: true },
+                    { text: "Memperkecil luas permukaan", correct: false },
+                    { text: "Menurunkan suhu larutan", correct: false },
+                    { text: "Menambah volume air", correct: false }
+                ],
+                discussion: "Memotong gula menjadi kecil akan memperbesar luas permukaan, sehingga memperbanyak area kontak untuk bereaksi."
+            },
+            {
+                text: "Penambahan enzim dalam tubuh manusia berfungsi sebagai agen biologis penurun...",
+                options: [
+                    { text: "Batas energi aktivasi", correct: true },
+                    { text: "Batas energi potensial", correct: false },
+                    { text: "Batas energi kinetik", correct: false },
+                    { text: "Batas energi mekanik", correct: false }
+                ],
+                discussion: "Enzim bertindak sebagai katalis yang mempercepat laju reaksi dengan menurunkan energi aktivasi."
+            },
+            {
+                text: "Proses pembakaran kayu akan melepaskan energi panas, proses ini disebut...",
+                options: [
+                    { text: "Proses reaksi eksotermik", correct: true },
+                    { text: "Proses reaksi endotermik", correct: false },
+                    { text: "Proses reaksi netralisasi", correct: false },
+                    { text: "Proses reaksi dekomposisi", correct: false }
+                ],
+                discussion: "Reaksi eksotermik adalah reaksi yang melepaskan energi panas ke lingkungan sekitarnya."
+            },
+            {
+                text: "Kertas lakmus biru akan berubah menjadi merah apabila dicelupkan pada...",
+                options: [
+                    { text: "Larutan asam pekat", correct: true },
+                    { text: "Larutan basa pekat", correct: false },
+                    { text: "Larutan garam murni", correct: false },
+                    { text: "Larutan air murni", correct: false }
+                ],
+                discussion: "Lakmus biru berubah menjadi merah dalam suasana asam (pH < 7)."
+            },
+            // --- SOAL BERGAMBAR (1 - 5) ---
+            {
+                image: "gambar/img_reaksi_air.jpg", // Jalur input gambar (Edit offline di folder assets)
+                imageDesc: "Ilustrasi pembentukan H2O",
+                text: "Gambar di atas mengilustrasikan terbentuknya air dari unsur gas hidrogen dan...",
+                options: [
+                    { text: "Unsur gas oksigen", correct: true },
+                    { text: "Unsur gas nitrogen", correct: false },
+                    { text: "Unsur gas karbon", correct: false },
+                    { text: "Unsur gas metana", correct: false }
+                ],
+                discussion: "Air (H2O) terbentuk dari reaksi sintesis antara 2 molekul gas hidrogen dan 1 molekul gas oksigen."
+            },
+            {
+                image: "gambar/img_pita_magnesium.jpg", // Jalur input gambar
+                imageDesc: "Pembakaran pita magnesium",
+                text: "Berdasarkan gambar, pembakaran pita magnesium di udara secara keseluruhan bersifat...",
+                options: [
+                    { text: "Pelepasan energi eksotermik", correct: true },
+                    { text: "Penyerapan energi endotermik", correct: false },
+                    { text: "Pendinginan suhu lingkungan", correct: false },
+                    { text: "Penurunan energi panas", correct: false }
+                ],
+                discussion: "Pembakaran magnesium menghasilkan cahaya sangat terang dan panas, menjadikannya reaksi eksotermik."
+            },
+            {
+                image: "gambar/img_sel_kromosom.jpg", // Jalur input gambar
+                imageDesc: "Struktur dalam inti sel",
+                text: "Struktur menyilang berbentuk X pada gambar tersebut dinamakan sebagai untaian...",
+                options: [
+                    { text: "Benang kromosom padat", correct: true },
+                    { text: "Benang lisosom padat", correct: false },
+                    { text: "Benang ribosom padat", correct: false },
+                    { text: "Benang sentrosom padat", correct: false }
+                ],
+                discussion: "Di dalam inti sel (nukleus) terdapat kromosom yang membawa materi genetik DNA."
+            },
+            {
+                image: "gambar/img_kultur_jaringan.jpg", // Jalur input gambar
+                imageDesc: "Proses dari sel wortel menjadi tumbuhan utuh",
+                text: "Teknik perkembangbiakan tanaman skala laboratorium seperti pada gambar di atas disebut...",
+                options: [
+                    { text: "Teknik kultur jaringan", correct: true },
+                    { text: "Teknik hibridoma sel", correct: false },
+                    { text: "Teknik kloning inti", correct: false },
+                    { text: "Teknik DNA rekombinan", correct: false }
+                ],
+                discussion: "Kultur jaringan memanfaatkan sifat totipotensi tumbuhan untuk mengembangbiakkan jaringan dalam media steril."
+            },
+            {
+                image: "gambar/img_pemanasan_global.jpg", // Jalur input gambar
+                imageDesc: "Es di kutub mencair",
+                text: "Fenomena mencairnya es di daerah kutub yang digambarkan di atas diakibatkan oleh...",
+                options: [
+                    { text: "Dampak pemanasan global", correct: true },
+                    { text: "Dampak pendinginan global", correct: false },
+                    { text: "Dampak pergeseran lempeng", correct: false },
+                    { text: "Dampak badai matahari", correct: false }
+                ],
+                discussion: "Pemanasan global meningkatkan suhu rata-rata bumi sehingga es di kutub mencair dan muka air laut naik."
+            },
+            // --- BAB 6: Pewarisan Sifat & Bioteknologi ---
+            {
+                text: "Bapak Genetika yang mengamati pola keturunan menggunakan kacang ercis adalah...",
+                options: [
+                    { text: "Ilmuwan Gregor Mendel", correct: true },
+                    { text: "Ilmuwan James Watson", correct: false },
+                    { text: "Ilmuwan Francis Crick", correct: false },
+                    { text: "Ilmuwan Robert Malthus", correct: false }
+                ],
+                discussion: "Gregor Johann Mendel merumuskan hukum pewarisan sifat dari eksperimennya dengan kacang kapri (ercis)."
+            },
+            {
+                text: "Pada persilangan monohibrid dominan penuh, rasio fenotip generasi kedua (F2) adalah...",
+                options: [
+                    { text: "Tiga banding satu", correct: true },
+                    { text: "Satu banding dua", correct: false },
+                    { text: "Satu banding satu", correct: false },
+                    { text: "Sembilan banding tiga", correct: false }
+                ],
+                discussion: "Rasio fenotip persilangan monohibrid F2 (keturunan kedua) adalah 3 (dominan) : 1 (resesif)."
+            },
+            {
+                text: "Penggabungan sel kanker dengan sel limfosit untuk menghasilkan antibodi disebut teknik...",
+                options: [
+                    { text: "Teknologi fusi hibridoma", correct: true },
+                    { text: "Teknologi DNA rekombinan", correct: false },
+                    { text: "Teknologi kultur jaringan", correct: false },
+                    { text: "Teknologi transfer inti", correct: false }
+                ],
+                discussion: "Hibridoma menggabungkan sifat cepat membelah sel kanker dan penghasil antibodi sel limfosit B."
+            },
+            {
+                text: "Produk pangan bioteknologi konvensional yang dibuat dengan bantuan ragi adalah...",
+                options: [
+                    { text: "Tempe dan roti", correct: true },
+                    { text: "Tahu dan kecap", correct: false },
+                    { text: "Keju dan mentega", correct: false },
+                    { text: "Yoghurt dan susu", correct: false }
+                ],
+                discussion: "Tempe (Rhizopus) dan roti (Saccharomyces) diproduksi menggunakan bantuan mikroorganisme jenis jamur/ragi."
+            },
+            {
+                text: "Pasangan gen yang letaknya bersesuaian pada kromosom homolog dinamakan sebagai...",
+                options: [
+                    { text: "Alel gen tubuh", correct: true },
+                    { text: "Lokus gen tubuh", correct: false },
+                    { text: "Sifat gen dominan", correct: false },
+                    { text: "Sifat gen resesif", correct: false }
+                ],
+                discussion: "Alel adalah variasi gen spesifik yang terletak pada posisi (lokus) yang sama di kromosom homolog."
+            },
+            // --- BAB 7: Isu Lingkungan ---
+            {
+                text: "Penyakit saluran pernapasan (ISPA) yang sering menyerang warga sangat dipengaruhi oleh...",
+                options: [
+                    { text: "Kualitas udara kotor", correct: true },
+                    { text: "Kualitas air kotor", correct: false },
+                    { text: "Kualitas tanah kotor", correct: false },
+                    { text: "Kualitas gizi rendah", correct: false }
+                ],
+                discussion: "ISPA (Infeksi Saluran Pernapasan Akut) adalah penyakit lingkungan yang dipicu oleh polusi udara."
+            },
+            {
+                text: "Salah satu sumber energi alternatif yang dikembangkan untuk mengatasi krisis fosil adalah...",
+                options: [
+                    { text: "Sistem energi biogas", correct: true },
+                    { text: "Sistem energi batubara", correct: false },
+                    { text: "Sistem energi minyak", correct: false },
+                    { text: "Sistem energi bensin", correct: false }
+                ],
+                discussion: "Biogas, angin, matahari, dan panas bumi adalah energi alternatif pengganti bahan bakar fosil."
+            },
+            {
+                text: "Gas rumah kaca yang paling dominan dihasilkan dari sektor peternakan sapi adalah...",
+                options: [
+                    { text: "Gas metana murni", correct: true },
+                    { text: "Gas oksigen murni", correct: false },
+                    { text: "Gas ozon murni", correct: false },
+                    { text: "Gas sulfur murni", correct: false }
+                ],
+                discussion: "Proses pencernaan hewan ternak (ruminansia) banyak melepaskan gas metana (CH4) ke atmosfer."
+            },
+            {
+                text: "Salah satu cara ekstensifikasi pertanian guna menjaga ketahanan pangan negara adalah...",
+                options: [
+                    { text: "Perluasan lahan tanam", correct: true },
+                    { text: "Penggunaan bibit unggul", correct: false },
+                    { text: "Pemakaian pupuk kimia", correct: false },
+                    { text: "Pengairan irigasi modern", correct: false }
+                ],
+                discussion: "Ekstensifikasi berarti menambah lahan baru, sedangkan penggunaan bibit/pupuk adalah intensifikasi."
+            },
+            {
+                text: "Sampah plastik di lautan sangat berbahaya bagi ekosistem ikan karena sifatnya...",
+                options: [
+                    { text: "Sulit hancur terurai", correct: true },
+                    { text: "Mudah hancur terurai", correct: false },
+                    { text: "Cepat larut air", correct: false },
+                    { text: "Sangat mudah menguap", correct: false }
+                ],
+                discussion: "Plastik sangat sulit terurai secara alami dan dapat tertelan oleh ikan atau biota laut lainnya."
+            },
+            {
+                text: "Jarak minimal sumber air sumur rumah tangga dengan tempat pembuangan kotoran adalah...",
+                options: [
+                    { text: "Sepuluh meter jauhnya", correct: true },
+                    { text: "Lima meter jauhnya", correct: false },
+                    { text: "Dua meter jauhnya", correct: false },
+                    { text: "Satu meter jauhnya", correct: false }
+                ],
+                discussion: "Menurut standar kesehatan, sumur harus berjarak minimal 10 meter dari septic tank/penampungan limbah."
+            },
+            {
+                text: "Sifat fenotip suatu makhluk hidup merupakan wujud fisik yang muncul dari...",
+                options: [
+                    { text: "Ekspresi genetik organisme", correct: true },
+                    { text: "Sistem hormon organisme", correct: false },
+                    { text: "Struktur tulang organisme", correct: false },
+                    { text: "Tingkah laku organisme", correct: false }
+                ],
+                discussion: "Fenotip adalah sifat yang dapat diamati yang merupakan hasil ekspresi dari genotip (genetik)."
+            }
+        ];
+
+        /* Variabel Global (Fungsi Pembatas, Reset Menyeluruh, Persentase) */
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userResponses = []; // Merekam jawaban: { answered: boolean, selectedIndex: int, isCorrect: boolean }
+        let userName = "";
+        let userClass = "";
+
+        // Fungsi Pengacak Array (Fisher-Yates)
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        // Tampilkan Riwayat di Login Screen
+        function loadLocalHistory() {
+            const dataKuis = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            // Filter hanya agar tidak nyasar ke kuis lain
+            const filteredData = dataKuis.filter(item => item.mapel === MAPEL_KODE);
+            
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat kuis ini.</td></tr>';
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.nama}</td>
+                    <td>${item.kelas}</td>
+                    <td class="score-high">${item.nilai}</td>
+                    <td>${item.waktu}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Inisialisasi saat load
+        window.onload = loadLocalHistory;
+
+        function startQuiz() {
+            const namaInput = document.getElementById('input-nama').value.trim();
+            const kelasInput = document.getElementById('input-kelas').value.trim();
+
+            if (!namaInput || !kelasInput) {
+                alert("Mohon isi Nama Lengkap dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            userName = namaInput;
+            userClass = kelasInput;
+
+            // 1. Reset Variabel Secara Menyeluruh
+            currentIndex = 0;
+            score = 0;
+            userResponses = [];
+
+            // Kloning dan Acak Soal
+            let clonedQuestions = JSON.parse(JSON.stringify(rawQuestions));
+            activeQuestions = shuffleArray(clonedQuestions);
+
+            // Acak opsi di dalam masing-masing soal
+            activeQuestions.forEach(q => {
+                q.options = shuffleArray(q.options);
+            });
+
+            // Transisi Screen
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.active = true; // reset force
+            document.getElementById('quiz-screen').classList.add('active');
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('question-container');
+            const q = activeQuestions[currentIndex];
+            
+            // Sistem Flagging: Cek apakah soal sudah dijawab sebelumnya
+            let response = userResponses[currentIndex] || { answered: false };
+
+            // Render Header
+            document.getElementById('question-counter').innerText = `Soal: ${currentIndex + 1} / ${TOTAL_QUESTIONS}`;
+            
+            // 4. Perhitungan Berbasis Persentase untuk Live Score (Skor Sementara)
+            let totalCorrect = userResponses.filter(r => r && r.isCorrect).length;
+            let percentScore = Math.round((totalCorrect / TOTAL_QUESTIONS) * 100);
+            document.getElementById('live-score').innerText = `Skor Sementara: ${percentScore}`;
+
+            // Build HTML
+            let html = ``;
+            if (q.image) {
+                // Berikan jalur input gambar serta keterangan gambarnya dalam kodingan agar bisa diedit secara offline
+                html += `
+                <div class="question-image-container">
+                    <img src="${q.image}" alt="${q.imageDesc}" onerror="this.style.display='none'">
+                    <div class="image-desc">${q.imageDesc}</div>
+                </div>`;
+            }
+            html += `<div class="question-text">${currentIndex + 1}. ${q.text}</div>`;
+            
+            html += `<div class="options-grid">`;
+            q.options.forEach((opt, idx) => {
+                // Tentukan class jika sudah terjawab
+                let btnClass = "option-btn";
+                if (response.answered) {
+                    if (opt.correct) btnClass += " correct";
+                    else if (response.selectedIndex === idx) btnClass += " wrong";
+                }
+                
+                // 2. Penggunaan Fungsi Pembatas (limiter) menggunakan property disabled
+                let disabledAttr = response.answered ? "disabled" : "";
+                
+                html += `<button class="${btnClass}" ${disabledAttr} onclick="selectOption(${idx})">${opt.text}</button>`;
+            });
+            html += `</div>`;
+
+            container.innerHTML = html;
+
+            // Tampilkan Pembahasan jika sudah dijawab
+            const discussionContainer = document.getElementById('discussion-container');
+            if (response.answered) {
+                document.getElementById('discussion-text').innerText = q.discussion;
+                discussionContainer.style.display = "block";
+            } else {
+                discussionContainer.style.display = "none";
+            }
+
+            // Nav Buttons
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            
+            const btnNext = document.getElementById('btn-next');
+            if (currentIndex === TOTAL_QUESTIONS - 1) {
+                btnNext.innerText = "Selesai Kuis";
+                btnNext.className = "btn btn-nav";
+                btnNext.style.background = "var(--secondary)";
+            } else {
+                btnNext.innerText = "Selanjutnya";
+                btnNext.style.background = "#607D8B";
+            }
+        }
+
+        function selectOption(selectedIndex) {
+            const q = activeQuestions[currentIndex];
+            const isCorrect = q.options[selectedIndex].correct;
+
+            // Rekam respon
+            userResponses[currentIndex] = {
+                answered: true,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect
+            };
+
+            // Re-render
+            renderQuestion();
+        }
+
+        function navigate(direction) {
+            // Validasi jika ke next tapi belum dijawab
+            if (direction === 1 && !userResponses[currentIndex]) {
+                alert("Silakan pilih jawaban terlebih dahulu!");
+                return;
+            }
+
+            if (direction === 1 && currentIndex === TOTAL_QUESTIONS - 1) {
+                showResult();
+                return;
+            }
+
+            currentIndex += direction;
+            renderQuestion();
+        }
+
+        function showResult() {
+            // Kalkulasi Akhir
+            let totalCorrect = userResponses.filter(r => r && r.isCorrect).length;
+            let finalScore = Math.round((totalCorrect / TOTAL_QUESTIONS) * 100); // 4. Maksimal 100
+
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+
+            document.getElementById('final-score').innerText = finalScore;
+            
+            let msg = "";
+            if(finalScore >= 80) msg = "Luar Biasa! Pemahamanmu sangat baik.";
+            else if(finalScore >= 60) msg = "Bagus! Terus tingkatkan belajarmu.";
+            else msg = "Jangan menyerah, mari pelajari materinya lagi!";
+            document.getElementById('result-msg').innerText = msg;
+
+            // Simpan ke LocalStorage agar terhubung dengan rekap.html
+            saveDataRekap(finalScore);
+        }
+
+        function saveDataRekap(finalScore) {
+            // Berkomunikasi dengan sistem penyimpanan rekap.html
+            let dataKuis = JSON.parse(localStorage.getItem('dataKuis')) || [];
+            
+            // Format waktu
+            let now = new Date();
+            let waktuFormat = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${now.getMinutes()}`;
+
+            let newData = {
+                nama: userName,
+                kelas: userClass,
+                mapel: MAPEL_KODE,
+                nilai: finalScore,
+                waktu: waktuFormat
+            };
+
+            dataKuis.push(newData);
+            localStorage.setItem('dataKuis', JSON.stringify(dataKuis));
+        }
+
+        function finishQuiz() {
+            // Kembali ke layar awal dan segarkan tabel
+            document.getElementById('result-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+            
+            // Kosongkan form isian
+            document.getElementById('input-nama').value = "";
+            document.getElementById('input-kelas').value = "";
+            
+            loadLocalHistory();
+        }
+    </script>
+</body>
+</html>
